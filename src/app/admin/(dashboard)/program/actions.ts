@@ -19,6 +19,7 @@ export async function createProgramAction(formData: FormData) {
   const locationLabel = (formData.get("locationLabel") as string) || null;
   const isFeatured = formData.get("isFeatured") === "on";
   const status = formData.get("status") as string || "DRAFT";
+  const coverImage = (formData.get("coverImage") as string) || "/brand/ar-rahmah-care.jpg";
 
   if (!title || !slug || !categoryId || !summary || !body) {
     throw new Error("Field wajib belum terisi lengkap.");
@@ -42,7 +43,7 @@ export async function createProgramAction(formData: FormData) {
       locationLabel,
       isFeatured,
       status,
-      coverImage: "/brand/ar-rahmah-care.jpg",
+      coverImage,
     },
   });
 

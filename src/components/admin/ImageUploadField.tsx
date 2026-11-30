@@ -1,0 +1,134 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { Upload, X, Loader2, Image as ImageIcon } from "lucide-react";
+
+interface ImageUploadFieldProps {
+  label?: string;
+  name?: string;
+  defaultValue?: string;
+  folder?: string;
+}
+
+export function ImageUploadField({
+  label = "Foto Banner / Cover Program",
+  name = "coverImage",
+  defaultValue = "",
+  folder = "programs",
+}: ImageUploadFieldProps) {
+  const [imageUrl, setImageUrl] = useState<string>(defaultValue);
+  const [isUploading, setIsUploading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    setError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("folder", folder);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Gagal mengunggah foto");
+      }
+
+      setImageUrl(data.url);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Gagal mengunggah foto";
+      setError(msg);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleRemove = () => {
+    setImageUrl("");
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <label className="block text-xs font-semibold text-text-primary">
+        {label}
+      </label>
+
+      {/* Hidden input to pass value in form submission */}
+      <input type="hidden" name={name} value={imageUrl} />
+
+      {imageUrl ? (
+        <div className="relative rounded-2xl overflow-hidden border border-border bg-slate-50 group max-w-md h-48">
+          <Image
+            src={imageUrl}
+            alt="Preview Banner"
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 400px"
+          />
+          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={handleRemove}
+              className="p-2 rounded-full bg-red-600 text-white hover:bg-red-700 shadow-md transition-all text-xs flex items-center gap-1 font-semibold"
+            >
+              <X className="w-4 h-4" />
+              <span>Hapus / Ganti Foto</span>
+            </button>
+          </div>
+          <div className="absolute bottom-2 left-2 px-2.5 py-1 rounded-md bg-black/60 text-white text-[10px] font-mono truncate max-w-[90%]">
+            {imageUrl}
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <label className="w-full sm:w-auto cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-dashed border-brand-sky text-brand-sky-dark hover:bg-brand-sky-soft/40 transition-colors text-xs font-semibold">
+            {isUploading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin text-brand-sky-dark" />
+                <span>Mengunggah ke Supabase...</span>
+              </>
+            ) : (
+              <>
+                <Upload className="w-4 h-4" />
+                <span>Pilih Foto dari Komputer</span>
+              </>
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              disabled={isUploading}
+              onChange={handleFileChange}
+            />
+          </label>
+
+          <span className="text-xs text-text-muted">atau tempel URL:</span>
+
+          <div className="flex-1 w-full">
+            <input
+              type="url"
+              placeholder="https://..."
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-border text-xs focus:outline-none focus:ring-2 focus:ring-brand-sky"
+            />
+          </div>
+        </div>
+      )}
+
+      {error && <p className="text-[11px] text-red-500 font-medium">{error}</p>}
+      <p className="text-[11px] text-text-muted">
+        Foto otomatis disimpan di CDN Supabase Storage. Format yang didukung: JPG, PNG, WEBP (Maks 10MB).
+      </p>
+    </div>
+  );
+}

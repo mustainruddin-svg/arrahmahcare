@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { getProgramStats } from "@/server/donations/stats";
+import { getMultipleProgramsStats } from "@/server/donations/stats";
 import { formatRupiah } from "@/lib/format";
 import { HeartHandshake, Plus, Eye, Edit3, Tag } from "lucide-react";
 
@@ -12,15 +12,19 @@ export default async function AdminProgramListPage() {
     orderBy: { createdAt: "desc" },
   });
 
-  const programs = await Promise.all(
-    programsRaw.map(async (p) => {
-      const stats = await getProgramStats(p.id, p.targetAmount);
-      return {
-        ...p,
-        stats,
-      };
-    })
-  );
+  const statsMap = await getMultipleProgramsStats(programsRaw);
+
+  const programs = programsRaw.map((p) => ({
+    ...p,
+    stats: statsMap.get(p.id) || {
+      programId: p.id,
+      collectedAmount: 0,
+      disbursedAmount: 0,
+      remainingAmount: 0,
+      donationsCount: 0,
+      progressPercent: 0,
+    },
+  }));
 
   return (
     <div className="space-y-6">

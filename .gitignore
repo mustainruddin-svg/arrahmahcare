@@ -6,6 +6,8 @@ dist/
 *.log
 .DS_Store
 *.local
+.env
+.env*.local
 dev.db
 dev.db-journal
 tsconfig.tsbuildinfo

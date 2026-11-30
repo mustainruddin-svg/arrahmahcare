@@ -17,6 +17,7 @@ export async function updateOrganizationSettingsAction(formData: FormData) {
   const verifiedBankName = formData.get("verifiedBankName") as string;
   const verifiedAccountName = formData.get("verifiedAccountName") as string;
   const verifiedAccountNo = formData.get("verifiedAccountNo") as string;
+  const qrisImageUrl = (formData.get("qrisImageUrl") as string) || null;
   const featureZakat = formData.get("featureZakat") === "on";
   const featureWakaf = formData.get("featureWakaf") === "on";
   const featureQurban = formData.get("featureQurban") === "on";
@@ -35,6 +36,7 @@ export async function updateOrganizationSettingsAction(formData: FormData) {
       verifiedBankName,
       verifiedAccountName,
       verifiedAccountNo,
+      qrisImageUrl,
       featureZakat,
       featureWakaf,
       featureQurban,
@@ -52,6 +54,7 @@ export async function updateOrganizationSettingsAction(formData: FormData) {
       verifiedBankName,
       verifiedAccountName,
       verifiedAccountNo,
+      qrisImageUrl,
       featureZakat,
       featureWakaf,
       featureQurban,

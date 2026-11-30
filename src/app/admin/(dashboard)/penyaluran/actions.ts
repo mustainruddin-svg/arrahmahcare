@@ -14,6 +14,7 @@ export async function createDisbursementAction(formData: FormData) {
   const categoryLabel = (formData.get("categoryLabel") as string) || "Operasional Program";
   const beneficiaryCount = parseInt(formData.get("beneficiaryCount") as string, 10) || 0;
   const evidenceNotes = (formData.get("evidenceNotes") as string) || null;
+  const documentUrl = (formData.get("documentUrl") as string) || null;
 
   if (!programId || isNaN(amount) || amount <= 0 || !description) {
     throw new Error("Nominal dan keterangan penyaluran wajib diisi valid.");
@@ -29,6 +30,17 @@ export async function createDisbursementAction(formData: FormData) {
       status: "SUBMITTED",
       submittedBy: session.email,
       evidenceNotes,
+      evidences: documentUrl
+        ? {
+            create: [
+              {
+                mediaUrl: documentUrl,
+                caption: "Bukti Kwitansi / Nota",
+                isPublic: true,
+              },
+            ],
+          }
+        : undefined,
     },
   });
 

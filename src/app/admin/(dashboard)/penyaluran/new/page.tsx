@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { createDisbursementAction } from "../actions";
 import { ArrowLeft, Save } from "lucide-react";
+import { ImageUploadField } from "@/components/admin/ImageUploadField";
 
 export default async function NewDisbursementPage() {
   const programs = await db.program.findMany({
@@ -99,6 +100,12 @@ export default async function NewDisbursementPage() {
               className="w-full px-4 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky"
             />
           </div>
+
+          <ImageUploadField
+            label="Unggah Foto Kwitansi / Bukti Nota Fisik"
+            name="documentUrl"
+            folder="disbursements"
+          />
 
           <div>
             <label className="block text-xs font-semibold text-text-primary mb-1">

@@ -1,6 +1,18 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  serverExternalPackages: ['@prisma/adapter-libsql', '@libsql/client', 'libsql'],
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "hgbeblrqolaeezvmxmgk.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+    ],
+  },
 };
 
 module.exports = nextConfig;

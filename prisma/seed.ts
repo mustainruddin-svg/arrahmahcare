@@ -1,6 +1,9 @@
 import { db as prisma } from "../src/lib/db";
 import crypto from "node:crypto";
 
+const defaultCover =
+  "https://hgbeblrqolaeezvmxmgk.supabase.co/storage/v1/object/public/arrahmah-media/brand/ar-rahmah-care.jpg";
+
 function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
   const derivedKey = crypto.scryptSync(password, salt, 64);
@@ -149,7 +152,7 @@ Seluruh data penerima manfaat telah diverifikasi langsung oleh pihak sekolah dan
       status: "PUBLISHED",
       targetAmount: 150000000,
       isFeatured: true,
-      coverImage: "/brand/ar-rahmah-care.jpg",
+      coverImage: defaultCover,
       beneficiaryDescription: "Siswa-siswi yatim dan dhuafa di unit PAUD, SDIT, SMPIT, dan SMAIT Ar-Rahmah Makassar",
       usageOfFunds: "75% SPP dan biaya pendidikan, 15% perlengkapan & seragam, 10% pembinaan tahfizh dan monitoring",
       locationLabel: "Makassar, Sulawesi Selatan",
@@ -176,7 +179,7 @@ Aksi sosial ini juga menjadi wadah pendidikan empati nyata bagi para siswa dan m
       status: "PUBLISHED",
       targetAmount: 80000000,
       isFeatured: true,
-      coverImage: "/brand/ar-rahmah-care.jpg",
+      coverImage: defaultCover,
       beneficiaryDescription: "Keluarga terdampak bencana alam dan banjir di Sulawesi Selatan",
       usageOfFunds: "80% paket pangan & logistik pengungsian, 15% transportasi relawan, 5% obat-obatan dasar",
       locationLabel: "Sulawesi Selatan",
@@ -202,7 +205,7 @@ Pekerjaan yang didanai melalui program ini meliputi:
       status: "PUBLISHED",
       targetAmount: 200000000,
       isFeatured: true,
-      coverImage: "/brand/ar-rahmah-care.jpg",
+      coverImage: defaultCover,
       beneficiaryDescription: "Lebih dari 600 siswa, guru, dan jamaah warga sekitar kompleks sekolah",
       usageOfFunds: "70% material renovasi bangunan & wudhu, 20% karpet & audio visual, 10% pemeliharaan",
       locationLabel: "Kompleks SIT Ar-Rahmah Makassar",
@@ -224,7 +227,7 @@ Satu paket sedekah senilai Rp 150.000 sudah mencakup 1 kg daging segar yang dise
       status: "PUBLISHED",
       targetAmount: 50000000,
       isFeatured: false,
-      coverImage: "/brand/ar-rahmah-care.jpg",
+      coverImage: defaultCover,
       beneficiaryDescription: "300+ keluarga prasejahtera di kelurahan binaan sekitar sekolah",
       usageOfFunds: "85% pembelian hewan & daging segar, 10% kemasan higienis, 5% distribusi langsung",
       locationLabel: "Makassar",
@@ -414,7 +417,7 @@ Dana yang terkumpul dikelola secara bertanggung jawab oleh pengurus yayasan dan 
       status: "PUBLISHED",
       publishedAt: new Date(Date.now() - 7 * 24 * 3600 * 1000),
       authorName: "Humas SIT Ar-Rahmah",
-      coverImage: "/brand/ar-rahmah-care.jpg",
+      coverImage: defaultCover,
     },
   });
 
@@ -432,7 +435,7 @@ Setiap rupiah yang dititipkan melalui program-program kami tercatat dalam pembuk
       status: "PUBLISHED",
       publishedAt: new Date(Date.now() - 3 * 24 * 3600 * 1000),
       authorName: "Tim Media Ar-Rahmah",
-      coverImage: "/brand/ar-rahmah-care.jpg",
+      coverImage: defaultCover,
     },
   });
 
@@ -449,7 +452,7 @@ Setiap rupiah yang dititipkan melalui program-program kami tercatat dalam pembuk
       beneficiaryLabel: "Wali Murid Siswa Penerima Beasiswa",
       consentVerified: true,
       status: "PUBLISHED",
-      coverImage: "/brand/ar-rahmah-care.jpg",
+      coverImage: defaultCover,
     },
   });
 

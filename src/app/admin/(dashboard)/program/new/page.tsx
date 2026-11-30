@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { createProgramAction } from "../actions";
 import { ArrowLeft, Save } from "lucide-react";
+import { ImageUploadField } from "@/components/admin/ImageUploadField";
 
 export default async function NewProgramPage() {
   const categories = await db.category.findMany({
@@ -100,6 +101,13 @@ export default async function NewProgramPage() {
               </select>
             </div>
           </div>
+
+          <ImageUploadField
+            label="Foto Banner / Cover Program"
+            name="coverImage"
+            defaultValue="/brand/ar-rahmah-care.jpg"
+            folder="programs"
+          />
 
           <div>
             <label className="block text-xs font-semibold text-text-primary mb-1">

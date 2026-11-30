@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { updateOrganizationSettingsAction } from "./actions";
 import { Settings, ShieldCheck, Building2, Save, AlertTriangle } from "lucide-react";
+import { ImageUploadField } from "@/components/admin/ImageUploadField";
 
 export const revalidate = 0;
 
@@ -145,6 +146,13 @@ export default async function AdminSettingsPage() {
                 />
               </div>
             </div>
+
+            <ImageUploadField
+              label="Foto / Gambar Barcode QRIS Resmi Lembaga"
+              name="qrisImageUrl"
+              defaultValue={setting?.qrisImageUrl || ""}
+              folder="qris"
+            />
 
             <div>
               <label className="block text-xs font-semibold text-text-primary mb-1">
