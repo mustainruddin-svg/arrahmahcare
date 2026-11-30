@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { getProgramStats } from "@/server/donations/stats";
+import { getMultipleProgramsStats } from "@/server/donations/stats";
 import { ProgramCard } from "@/components/program/ProgramCard";
 import { Search, Tag, Sparkles } from "lucide-react";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 interface ProgramPageProps {
   searchParams: Promise<{
@@ -39,24 +39,27 @@ export default async function ProgramListPage({ searchParams }: ProgramPageProps
     }),
   ]);
 
-  const programs = await Promise.all(
-    programsRaw.map(async (p) => {
-      const stats = await getProgramStats(p.id, p.targetAmount);
-      return {
-        id: p.id,
-        slug: p.slug,
-        title: p.title,
-        summary: p.summary,
-        coverImage: p.coverImage,
-        targetAmount: p.targetAmount,
-        collectedAmount: stats.collectedAmount,
-        progressPercent: stats.progressPercent,
-        categoryName: p.category.name,
-        locationLabel: p.locationLabel,
-        isFeatured: p.isFeatured,
-      };
-    })
-  );
+  const statsMap = await getMultipleProgramsStats(programsRaw);
+
+  const programs = programsRaw.map((p) => {
+    const stats = statsMap.get(p.id) || {
+      collectedAmount: 0,
+      progressPercent: 0,
+    };
+    return {
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      summary: p.summary,
+      coverImage: p.coverImage,
+      targetAmount: p.targetAmount,
+      collectedAmount: stats.collectedAmount,
+      progressPercent: stats.progressPercent,
+      categoryName: p.category.name,
+      locationLabel: p.locationLabel,
+      isFeatured: p.isFeatured,
+    };
+  });
 
   return (
     <div className="py-12 sm:py-16 space-y-10">

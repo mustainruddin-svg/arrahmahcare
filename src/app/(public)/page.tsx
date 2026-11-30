@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { db } from "@/lib/db";
-import { getGlobalImpactStats, getProgramStats } from "@/server/donations/stats";
+import { getGlobalImpactStats, getMultipleProgramsStats } from "@/server/donations/stats";
 import { formatRupiah, formatNumber, formatDateWita } from "@/lib/format";
 import { ProgramCard } from "@/components/program/ProgramCard";
 import {
@@ -18,7 +18,7 @@ import {
   FileText,
 } from "lucide-react";
 
-export const revalidate = 0; // Ensure fresh metrics from database on every visit
+export const revalidate = 60; // Incremental Static Regeneration (Fast Edge CDN Caching)
 
 export default async function HomePage() {
   const [globalStats, featuredProgramsRaw, latestArticles, latestImpactStories, latestReports, categories] =
@@ -51,25 +51,28 @@ export default async function HomePage() {
       }),
     ]);
 
-  // Aggregate real stats per featured program
-  const featuredPrograms = await Promise.all(
-    featuredProgramsRaw.map(async (p) => {
-      const stats = await getProgramStats(p.id, p.targetAmount);
-      return {
-        id: p.id,
-        slug: p.slug,
-        title: p.title,
-        summary: p.summary,
-        coverImage: p.coverImage,
-        targetAmount: p.targetAmount,
-        collectedAmount: stats.collectedAmount,
-        progressPercent: stats.progressPercent,
-        categoryName: p.category.name,
-        locationLabel: p.locationLabel,
-        isFeatured: p.isFeatured,
-      };
-    })
-  );
+  // Aggregate real stats per featured program in 1 batch query
+  const statsMap = await getMultipleProgramsStats(featuredProgramsRaw);
+
+  const featuredPrograms = featuredProgramsRaw.map((p) => {
+    const stats = statsMap.get(p.id) || {
+      collectedAmount: 0,
+      progressPercent: 0,
+    };
+    return {
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      summary: p.summary,
+      coverImage: p.coverImage,
+      targetAmount: p.targetAmount,
+      collectedAmount: stats.collectedAmount,
+      progressPercent: stats.progressPercent,
+      categoryName: p.category.name,
+      locationLabel: p.locationLabel,
+      isFeatured: p.isFeatured,
+    };
+  });
 
   return (
     <div className="space-y-20 pb-20">

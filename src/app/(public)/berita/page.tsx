@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { formatDateWita } from "@/lib/format";
 import { Calendar, ArrowRight, BookOpen } from "lucide-react";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function NewsListPage() {
   const articles = await db.article.findMany({

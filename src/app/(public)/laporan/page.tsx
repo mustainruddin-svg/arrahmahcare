@@ -3,7 +3,7 @@ import { getGlobalImpactStats } from "@/server/donations/stats";
 import { formatRupiah, formatNumber, formatDateWita } from "@/lib/format";
 import { ShieldCheck, FileText, Download, CheckCircle2, Building2 } from "lucide-react";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function PublicReportsPage() {
   const [globalStats, reports, postedDisbursements] = await Promise.all([

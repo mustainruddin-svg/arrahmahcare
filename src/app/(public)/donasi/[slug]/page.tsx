@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { DonationCheckoutForm } from "@/components/donation/DonationCheckoutForm";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 interface DonationPageProps {
   params: Promise<{ slug: string }>;

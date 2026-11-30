@@ -18,7 +18,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 interface ProgramDetailProps {
   params: Promise<{ slug: string }>;

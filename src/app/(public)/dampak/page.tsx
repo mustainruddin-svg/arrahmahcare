@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { formatDateWita } from "@/lib/format";
 import { Heart, ShieldCheck, Sparkles, CheckCircle2 } from "lucide-react";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function ImpactPage() {
   const stories = await db.impactStory.findMany({

@@ -104,3 +104,66 @@ export async function getProgramStats(programId: string, targetAmount: number): 
     progressPercent,
   };
 }
+
+/**
+ * Calculate financial metrics for multiple programs in a single batched query
+ */
+export async function getMultipleProgramsStats(
+  programs: Array<{ id: string; targetAmount: number }>
+): Promise<Map<string, ProgramStats>> {
+  if (programs.length === 0) return new Map();
+  const programIds = programs.map((p) => p.id);
+
+  const [collectedGroup, disbursedGroup, donationCountGroup] = await Promise.all([
+    db.donation.groupBy({
+      by: ["programId"],
+      _sum: { amount: true },
+      where: {
+        programId: { in: programIds },
+        status: "PAID",
+      },
+    }),
+    db.disbursement.groupBy({
+      by: ["programId"],
+      _sum: { amount: true },
+      where: {
+        programId: { in: programIds },
+        status: "POSTED",
+      },
+    }),
+    db.donation.groupBy({
+      by: ["programId"],
+      _count: { id: true },
+      where: {
+        programId: { in: programIds },
+        status: "PAID",
+      },
+    }),
+  ]);
+
+  const collectedMap = new Map(collectedGroup.map((c) => [c.programId, c._sum.amount || 0]));
+  const disbursedMap = new Map(disbursedGroup.map((d) => [d.programId, d._sum.amount || 0]));
+  const countMap = new Map(donationCountGroup.map((c) => [c.programId, c._count.id || 0]));
+
+  const result = new Map<string, ProgramStats>();
+  for (const p of programs) {
+    const collectedAmount = collectedMap.get(p.id) || 0;
+    const disbursedAmount = disbursedMap.get(p.id) || 0;
+    const donationsCount = countMap.get(p.id) || 0;
+    const remainingAmount = Math.max(0, collectedAmount - disbursedAmount);
+    let progressPercent = 0;
+    if (p.targetAmount > 0) {
+      progressPercent = Math.min(100, Math.round((collectedAmount / p.targetAmount) * 100));
+    }
+    result.set(p.id, {
+      programId: p.id,
+      collectedAmount,
+      disbursedAmount,
+      remainingAmount,
+      donationsCount,
+      progressPercent,
+    });
+  }
+
+  return result;
+}

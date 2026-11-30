@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { formatDateWita } from "@/lib/format";
 import { ArrowLeft, Calendar, User, Share2 } from "lucide-react";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 interface ArticleDetailProps {
   params: Promise<{ slug: string }>;
