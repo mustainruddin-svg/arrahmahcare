@@ -1,40 +1,21 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { getMultipleProgramsStats } from "@/server/donations/stats";
-import { ProgramCard } from "@/components/program/ProgramCard";
-import { Search, Tag, Sparkles } from "lucide-react";
+import { ProgramCatalogClient } from "@/components/program/ProgramCatalogClient";
+import { Sparkles } from "lucide-react";
 
 export const revalidate = 60;
 
-interface ProgramPageProps {
-  searchParams: Promise<{
-    kategori?: string;
-    q?: string;
-  }>;
-}
-
-export default async function ProgramListPage({ searchParams }: ProgramPageProps) {
-  const { kategori, q } = await searchParams;
-
+export default async function ProgramListPage() {
   const [categories, programsRaw] = await Promise.all([
     db.category.findMany({
       where: { active: true },
       orderBy: { sortOrder: "asc" },
+      select: { id: true, name: true, slug: true },
     }),
     db.program.findMany({
-      where: {
-        status: "PUBLISHED",
-        ...(kategori ? { category: { slug: kategori } } : {}),
-        ...(q
-          ? {
-              OR: [
-                { title: { contains: q } },
-                { summary: { contains: q } },
-              ],
-            }
-          : {}),
-      },
-      include: { category: true },
+      where: { status: "PUBLISHED" },
+      include: { category: { select: { name: true, slug: true } } },
       orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
     }),
   ]);
@@ -56,6 +37,7 @@ export default async function ProgramListPage({ searchParams }: ProgramPageProps
       collectedAmount: stats.collectedAmount,
       progressPercent: stats.progressPercent,
       categoryName: p.category.name,
+      categorySlug: p.category.slug,
       locationLabel: p.locationLabel,
       isFeatured: p.isFeatured,
     };
@@ -78,64 +60,17 @@ export default async function ProgramListPage({ searchParams }: ProgramPageProps
           </p>
         </div>
 
-        {/* Filter & Category Pills */}
-        <div className="space-y-4 mb-10">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <Link
-              href="/program"
-              className={`text-xs font-semibold px-4 py-2 rounded-full border transition-all ${
-                !kategori
-                  ? "bg-brand-sky-dark text-white border-brand-sky-dark shadow-xs"
-                  : "bg-white text-text-primary border-border hover:bg-slate-50"
-              }`}
-            >
-              Semua Program
-            </Link>
-            {categories.map((cat) => {
-              const isSelected = kategori === cat.slug;
-              return (
-                <Link
-                  key={cat.id}
-                  href={`/program?kategori=${cat.slug}`}
-                  className={`text-xs font-semibold px-4 py-2 rounded-full border transition-all ${
-                    isSelected
-                      ? "bg-brand-sky-dark text-white border-brand-sky-dark shadow-xs"
-                      : "bg-white text-text-primary border-border hover:bg-slate-50"
-                  }`}
-                >
-                  {cat.name}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Programs Grid */}
-        {programs.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {programs.map((p) => (
-              <ProgramCard key={p.id} program={p} />
-            ))}
-          </div>
-        ) : (
-          <div className="bg-white rounded-3xl border border-border p-12 text-center max-w-md mx-auto space-y-4 shadow-sm">
-            <div className="w-16 h-16 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
-              <Tag className="w-8 h-8" />
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-96 rounded-2xl bg-slate-100 animate-pulse" />
+              ))}
             </div>
-            <h3 className="font-bold text-base text-text-primary">
-              Tidak ada program ditemukan
-            </h3>
-            <p className="text-xs text-text-muted leading-relaxed">
-              Belum ada program aktif pada kategori yang dipilih. Silakan pilih kategori lain atau kembali ke seluruh program.
-            </p>
-            <Link
-              href="/program"
-              className="inline-block text-xs font-semibold text-brand-sky-dark bg-brand-sky-soft hover:bg-brand-sky-soft/80 px-4 py-2 rounded-xl transition-colors"
-            >
-              Tampilkan Semua Program
-            </Link>
-          </div>
-        )}
+          }
+        >
+          <ProgramCatalogClient programs={programs} categories={categories} />
+        </Suspense>
       </div>
     </div>
   );

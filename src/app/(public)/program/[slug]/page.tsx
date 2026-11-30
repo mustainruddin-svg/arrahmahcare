@@ -20,6 +20,14 @@ import {
 
 export const revalidate = 60;
 
+export async function generateStaticParams() {
+  const programs = await db.program.findMany({
+    where: { status: "PUBLISHED" },
+    select: { slug: true },
+  });
+  return programs.map((p) => ({ slug: p.slug }));
+}
+
 interface ProgramDetailProps {
   params: Promise<{ slug: string }>;
 }

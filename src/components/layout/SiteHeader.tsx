@@ -13,9 +13,10 @@ export function SiteHeader() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      const scrolled = window.scrollY > 20;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -46,9 +47,9 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-all duration-300 ${
+      className={`sticky top-0 z-40 transition-shadow duration-200 ${
         isScrolled
-          ? "bg-white/95 backdrop-blur-md shadow-sm border-b border-border/80 py-3"
+          ? "bg-white shadow-sm border-b border-border/80 py-3"
           : "bg-white border-b border-border/50 py-4"
       }`}
     >

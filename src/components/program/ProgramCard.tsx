@@ -22,7 +22,7 @@ export function ProgramCard({ program }: { program: ProgramCardData }) {
   const isTargetSet = program.targetAmount > 0;
 
   return (
-    <div className="group bg-white rounded-2xl border border-border/80 shadow-card hover:shadow-float transition-all duration-300 flex flex-col overflow-hidden hover:-translate-y-1">
+    <div className="group bg-white rounded-2xl border border-border/80 shadow-card hover:shadow-float transition-shadow duration-200 flex flex-col overflow-hidden">
       {/* Cover / Visual */}
       <div className="relative h-48 w-full bg-slate-50 overflow-hidden flex items-center justify-center p-4">
         {program.coverImage ? (
@@ -31,7 +31,7 @@ export function ProgramCard({ program }: { program: ProgramCardData }) {
             alt={program.title}
             fill
             sizes="(max-width: 768px) 100vw, 380px"
-            className="object-contain p-4 group-hover:scale-105 transition-transform duration-500"
+            className="object-contain p-4"
           />
         ) : (
           <div className="text-4xl text-brand-sky">🤲</div>
@@ -39,7 +39,7 @@ export function ProgramCard({ program }: { program: ProgramCardData }) {
 
         {/* Category Pill */}
         {program.categoryName && (
-          <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm border border-border/80 px-2.5 py-1 rounded-full text-[11px] font-semibold text-brand-sky-dark flex items-center gap-1 shadow-sm">
+          <div className="absolute top-3 left-3 bg-white/95 border border-border/80 px-2.5 py-1 rounded-full text-[11px] font-semibold text-brand-sky-dark flex items-center gap-1 shadow-sm">
             <Tag className="w-3 h-3 text-brand-sky" />
             <span>{program.categoryName}</span>
           </div>
@@ -47,7 +47,7 @@ export function ProgramCard({ program }: { program: ProgramCardData }) {
 
         {/* Location or Status */}
         {program.locationLabel && (
-          <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-600 flex items-center gap-1 shadow-sm">
+          <div className="absolute top-3 right-3 bg-white/95 px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-600 flex items-center gap-1 shadow-sm">
             <MapPin className="w-3 h-3 text-amber-500" />
             <span>{program.locationLabel}</span>
           </div>

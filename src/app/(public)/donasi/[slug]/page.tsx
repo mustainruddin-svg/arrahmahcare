@@ -6,6 +6,14 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 
 export const revalidate = 60;
 
+export async function generateStaticParams() {
+  const programs = await db.program.findMany({
+    where: { status: "PUBLISHED" },
+    select: { slug: true },
+  });
+  return programs.map((p) => ({ slug: p.slug }));
+}
+
 interface DonationPageProps {
   params: Promise<{ slug: string }>;
 }

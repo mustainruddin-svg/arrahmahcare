@@ -6,6 +6,14 @@ import { ArrowLeft, Calendar, User, Share2 } from "lucide-react";
 
 export const revalidate = 60;
 
+export async function generateStaticParams() {
+  const articles = await db.article.findMany({
+    where: { status: "PUBLISHED" },
+    select: { slug: true },
+  });
+  return articles.map((a) => ({ slug: a.slug }));
+}
+
 interface ArticleDetailProps {
   params: Promise<{ slug: string }>;
 }
