@@ -115,16 +115,29 @@ export async function generateMetadata({ params }: ProgramDetailProps): Promise<
   const { slug } = await params;
   const program = await db.program.findUnique({
     where: { slug },
-    select: { title: true, summary: true },
+    select: { title: true, summary: true, coverImage: true },
   });
 
   if (!program) {
     return { title: "Program Tidak Ditemukan" };
   }
 
+  const ogImage = program.coverImage || "/brand/og-thumbnail.jpg";
+
   return {
     title: `${program.title} — Ar Rahmah Care`,
     description: program.summary,
+    openGraph: {
+      title: `${program.title} — Ar Rahmah Care`,
+      description: program.summary,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: program.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${program.title} — Ar Rahmah Care`,
+      description: program.summary,
+      images: [ogImage],
+    },
   };
 }
 
