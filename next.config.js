@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    staticGenerationMaxConcurrency: 2,
+    staticGenerationRetryCount: 2,
+  },
   images: {
     remotePatterns: [
       {
