@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/auth";
+import { logAudit } from "@/lib/audit";
 
 export async function markDonationPaidAction(formData: FormData) {
   const session = await requireAuth(["SUPER_ADMIN", "FINANCE"]);
@@ -28,14 +29,13 @@ export async function markDonationPaidAction(formData: FormData) {
     },
   });
 
-  await db.auditLog.create({
-    data: {
-      actorId: session.userId,
-      action: "DONATION_MANUALLY_VERIFIED",
-      entity: "Donation",
-      entityId: donationId,
-      details: `Donasi order ${donation.orderId} senilai Rp ${donation.amount.toLocaleString("id-ID")} disahkan oleh ${session.email}`,
-    },
+  await logAudit({
+    actorId: session.userId,
+    actorEmail: session.email,
+    action: "DONATION_MANUALLY_VERIFIED",
+    entity: "Donation",
+    entityId: donationId,
+    details: `Donasi order ${donation.orderId} senilai Rp ${donation.amount.toLocaleString("id-ID")} disahkan oleh ${session.email}`,
   });
 
   revalidatePath("/admin/donasi");

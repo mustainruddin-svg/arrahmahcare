@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/auth";
+import { logAudit } from "@/lib/audit";
 
 export async function createProgramAction(formData: FormData) {
   const session = await requireAuth(["SUPER_ADMIN", "ADMIN_PROGRAM"]);
@@ -47,14 +48,13 @@ export async function createProgramAction(formData: FormData) {
     },
   });
 
-  await db.auditLog.create({
-    data: {
-      actorId: session.userId,
-      action: "PROGRAM_CREATED",
-      entity: "Program",
-      entityId: slug,
-      details: `Program baru '${title}' dibuat dengan status ${status}`,
-    },
+  await logAudit({
+    actorId: session.userId,
+    actorEmail: session.email,
+    action: "PROGRAM_CREATED",
+    entity: "Program",
+    entityId: slug,
+    details: `Program baru '${title}' dibuat dengan status ${status}`,
   });
 
   revalidatePath("/program");

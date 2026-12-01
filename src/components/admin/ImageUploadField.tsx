@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import { Upload, X, Loader2, Image as ImageIcon } from "lucide-react";
+import { Upload, X, Loader2 } from "lucide-react";
 
 interface ImageUploadFieldProps {
   label?: string;
@@ -24,6 +23,11 @@ export function ImageUploadField({
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Ukuran foto maksimal 4 MB. Silakan kompres atau pilih foto yang lebih kecil.");
+      return;
+    }
 
     setIsUploading(true);
     setError(null);
@@ -67,12 +71,11 @@ export function ImageUploadField({
 
       {imageUrl ? (
         <div className="relative rounded-2xl overflow-hidden border border-border bg-slate-50 group max-w-md h-48">
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={imageUrl}
             alt="Preview Banner"
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 400px"
+            className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
             <button

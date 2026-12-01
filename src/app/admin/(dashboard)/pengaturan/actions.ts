@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/auth";
+import { logAudit } from "@/lib/audit";
 
 export async function updateOrganizationSettingsAction(formData: FormData) {
   const session = await requireAuth(["SUPER_ADMIN"]);
@@ -62,14 +63,13 @@ export async function updateOrganizationSettingsAction(formData: FormData) {
     },
   });
 
-  await db.auditLog.create({
-    data: {
-      actorId: session.userId,
-      action: "ORGANIZATION_SETTINGS_UPDATED",
-      entity: "OrganizationSetting",
-      entityId: "default",
-      details: `Pengaturan lembaga diperbarui oleh ${session.email}. DemoMode: ${demoMode}`,
-    },
+  await logAudit({
+    actorId: session.userId,
+    actorEmail: session.email,
+    action: "ORGANIZATION_SETTINGS_UPDATED",
+    entity: "OrganizationSetting",
+    entityId: "default",
+    details: `Pengaturan lembaga diperbarui oleh ${session.email}. DemoMode: ${demoMode}`,
   });
 
   revalidatePath("/", "layout");

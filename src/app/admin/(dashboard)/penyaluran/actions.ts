@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/auth";
+import { logAudit } from "@/lib/audit";
 
 export async function createDisbursementAction(formData: FormData) {
   const session = await requireAuth(["SUPER_ADMIN", "ADMIN_PROGRAM", "FINANCE"]);
@@ -44,13 +45,12 @@ export async function createDisbursementAction(formData: FormData) {
     },
   });
 
-  await db.auditLog.create({
-    data: {
-      actorId: session.userId,
-      action: "DISBURSEMENT_SUBMITTED",
-      entity: "Disbursement",
-      details: `Pengajuan penyaluran Rp ${amount.toLocaleString("id-ID")} diajukan oleh ${session.email}`,
-    },
+  await logAudit({
+    actorId: session.userId,
+    actorEmail: session.email,
+    action: "DISBURSEMENT_SUBMITTED",
+    entity: "Disbursement",
+    details: `Pengajuan penyaluran Rp ${amount.toLocaleString("id-ID")} diajukan oleh ${session.email}`,
   });
 
   revalidatePath("/admin/penyaluran");
@@ -79,14 +79,13 @@ export async function approveAndPostDisbursementAction(formData: FormData) {
     },
   });
 
-  await db.auditLog.create({
-    data: {
-      actorId: session.userId,
-      action: "DISBURSEMENT_POSTED",
-      entity: "Disbursement",
-      entityId: disbursementId,
-      details: `Penyaluran Rp ${disb.amount.toLocaleString("id-ID")} untuk ${disb.program.title} disetujui dan dibukukan (POSTED) oleh ${session.email}`,
-    },
+  await logAudit({
+    actorId: session.userId,
+    actorEmail: session.email,
+    action: "DISBURSEMENT_POSTED",
+    entity: "Disbursement",
+    entityId: disbursementId,
+    details: `Penyaluran Rp ${disb.amount.toLocaleString("id-ID")} untuk ${disb.program.title} disetujui dan dibukukan (POSTED) oleh ${session.email}`,
   });
 
   revalidatePath("/admin/penyaluran");
