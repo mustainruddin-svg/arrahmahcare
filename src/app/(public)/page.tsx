@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getGlobalImpactStats, getMultipleProgramsStats } from "@/server/donations/stats";
 import { formatRupiah, formatNumber, formatDateWita } from "@/lib/format";
 import { ProgramCard } from "@/components/program/ProgramCard";
+import { HeroBackgroundSlider } from "@/components/home/HeroBackgroundSlider";
 import {
   HeartHandshake,
   ShieldCheck,
@@ -77,7 +78,8 @@ export default async function HomePage() {
   return (
     <div className="space-y-20 pb-20">
       {/* ── 1. HERO SECTION ── */}
-      <section className="relative overflow-hidden pt-12 pb-20 lg:pt-16 lg:pb-28 bg-gradient-to-b from-brand-sky-soft/60 via-surface-subtle to-white border-b border-border/50">
+      <section className="relative overflow-hidden pt-12 pb-20 lg:pt-16 lg:pb-28 bg-surface-subtle border-b border-border/50">
+        <HeroBackgroundSlider />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
             {/* Left Content Column */}
