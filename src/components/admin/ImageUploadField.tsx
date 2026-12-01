@@ -10,6 +10,73 @@ interface ImageUploadFieldProps {
   folder?: string;
 }
 
+const MAX_DIMENSION = 1600;
+const JPEG_QUALITY = 0.82;
+
+/**
+ * Resize and compress raster images in the browser before uploading
+ * so large camera/phone photos shrink from several MB to ~150-300 KB.
+ */
+async function compressImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/") || file.type === "image/svg+xml" || file.type === "image/gif") {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new window.Image();
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+
+      let { width, height } = img;
+      if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+        if (width >= height) {
+          height = Math.round((height * MAX_DIMENSION) / width);
+          width = MAX_DIMENSION;
+        } else {
+          width = Math.round((width * MAX_DIMENSION) / height);
+          height = MAX_DIMENSION;
+        }
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+
+      // Fill white background in case PNG has transparency before JPEG encoding
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || blob.size >= file.size) {
+            resolve(file);
+            return;
+          }
+          const baseName = file.name.replace(/\.[^/.]+$/, "");
+          resolve(new File([blob], `${baseName}.jpg`, { type: "image/jpeg" }));
+        },
+        "image/jpeg",
+        JPEG_QUALITY
+      );
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+}
+
 export function ImageUploadField({
   label = "Foto Banner / Cover Program",
   name = "coverImage",
@@ -24,17 +91,18 @@ export function ImageUploadField({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 4 * 1024 * 1024) {
-      setError("Ukuran foto maksimal 4 MB. Silakan kompres atau pilih foto yang lebih kecil.");
-      return;
-    }
-
     setIsUploading(true);
     setError(null);
 
     try {
+      const processedFile = await compressImage(file);
+
+      if (processedFile.size > 4 * 1024 * 1024) {
+        throw new Error("Ukuran foto setelah kompresi masih di atas 4 MB. Gunakan foto yang lebih kecil.");
+      }
+
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", processedFile);
       formData.append("folder", folder);
 
       const res = await fetch("/api/upload", {
@@ -97,7 +165,7 @@ export function ImageUploadField({
             {isUploading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin text-brand-sky-dark" />
-                <span>Mengunggah ke Supabase...</span>
+                <span>Mengompres &amp; mengunggah...</span>
               </>
             ) : (
               <>
@@ -130,7 +198,7 @@ export function ImageUploadField({
 
       {error && <p className="text-[11px] text-red-500 font-medium">{error}</p>}
       <p className="text-[11px] text-text-muted">
-        Foto otomatis disimpan di CDN Supabase Storage. Format yang didukung: JPG, PNG, WEBP (Maks 10MB).
+        Foto otomatis dikompres &amp; dioptimalkan sebelum disimpan ke CDN Supabase Storage (JPG, PNG, WEBP).
       </p>
     </div>
   );
