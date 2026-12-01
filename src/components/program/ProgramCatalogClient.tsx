@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ProgramCard, ProgramCardData } from "./ProgramCard";
-import { Tag } from "lucide-react";
+import { Search, Tag, X } from "lucide-react";
 
 interface CategoryItem {
   id: string;
@@ -28,6 +28,7 @@ export function ProgramCatalogClient({
   const router = useRouter();
   const urlCategory = searchParams.get("kategori") || "";
   const [selectedCategory, setSelectedCategory] = useState<string>(urlCategory);
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
   useEffect(() => {
     setSelectedCategory(urlCategory);
@@ -42,14 +43,47 @@ export function ProgramCatalogClient({
     }
   };
 
-  const filteredPrograms = selectedCategory
-    ? programs.filter((p) => p.categorySlug === selectedCategory)
-    : programs;
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredPrograms = programs.filter((p) => {
+    const matchesCategory = !selectedCategory || p.categorySlug === selectedCategory;
+    if (!matchesCategory) return false;
+    if (!normalizedQuery) return true;
+    return (
+      p.title.toLowerCase().includes(normalizedQuery) ||
+      p.summary.toLowerCase().includes(normalizedQuery) ||
+      (p.beneficiaryDescription || "").toLowerCase().includes(normalizedQuery) ||
+      (p.categoryName || "").toLowerCase().includes(normalizedQuery)
+    );
+  });
 
   return (
     <>
-      {/* Filter & Category Pills */}
+      {/* Search & Category Filter */}
       <div className="space-y-4 mb-10">
+        {/* Search Input */}
+        <div className="max-w-md mx-auto relative">
+          <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari program (mis. Beasiswa, Jumat Berkah, Qurban)..."
+            className="w-full pl-10 pr-9 py-2.5 rounded-full border border-border bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Hapus pencarian"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Category Pills */}
         <div className="flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
@@ -60,7 +94,7 @@ export function ProgramCatalogClient({
                 : "bg-white text-text-primary border-border hover:bg-slate-50"
             }`}
           >
-            Semua Program
+            Semua Program ({programs.length})
           </button>
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat.slug;
@@ -98,11 +132,14 @@ export function ProgramCatalogClient({
             Tidak ada program ditemukan
           </h3>
           <p className="text-xs text-text-muted leading-relaxed">
-            Belum ada program aktif pada kategori yang dipilih. Silakan pilih kategori lain atau kembali ke seluruh program.
+            Belum ada program yang sesuai dengan kata kunci atau kategori yang dipilih.
           </p>
           <button
             type="button"
-            onClick={() => handleSelectCategory("")}
+            onClick={() => {
+              setSearchQuery("");
+              handleSelectCategory("");
+            }}
             className="inline-block text-xs font-semibold text-brand-sky-dark bg-brand-sky-soft hover:bg-brand-sky-soft/80 px-4 py-2 rounded-xl transition-colors"
           >
             Tampilkan Semua Program

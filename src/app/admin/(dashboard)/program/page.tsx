@@ -103,6 +103,13 @@ export default async function AdminProgramListPage() {
                   <td className="py-3.5 px-4 text-center whitespace-nowrap">
                     <div className="flex items-center justify-center gap-2">
                       <Link
+                        href={`/admin/program/${p.id}/edit`}
+                        className="p-1.5 rounded-lg border border-slate-200 text-brand-sky-dark hover:bg-brand-sky-soft/50"
+                        title="Edit Program"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </Link>
+                      <Link
                         href={`/program/${p.slug}`}
                         target="_blank"
                         className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"

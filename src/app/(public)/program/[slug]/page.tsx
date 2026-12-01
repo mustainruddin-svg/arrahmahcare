@@ -1,21 +1,20 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getProgramStats } from "@/server/donations/stats";
 import { formatRupiah, formatDateWita, maskDonorName } from "@/lib/format";
 import { ProgramProgress } from "@/components/program/ProgramProgress";
+import { ProgramBodyRenderer } from "@/components/program/ProgramBodyRenderer";
+import { ShareProgramButton } from "@/components/program/ShareProgramButton";
 import {
   HeartHandshake,
   ShieldCheck,
   MapPin,
   Calendar,
-  Users,
-  CheckCircle2,
-  Share2,
   ArrowLeft,
-  Tag,
-  AlertCircle,
+  MessageCircle,
 } from "lucide-react";
 
 export const revalidate = 60;
@@ -30,6 +29,103 @@ export async function generateStaticParams() {
 
 interface ProgramDetailProps {
   params: Promise<{ slug: string }>;
+}
+
+function getProgramCta(slug: string): {
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+} {
+  switch (slug) {
+    case "jumat-berkah":
+      return {
+        primaryLabel: "Dukung Jumat Berkah",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Bergabung Menjadi Relawan",
+        secondaryHref: "/kontak",
+      };
+    case "pengajian-bulanan":
+      return {
+        primaryLabel: "Dukung Majelis Kebaikan",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Info Jadwal & Daftar Peserta",
+        secondaryHref: "/kontak",
+      };
+    case "beasiswa-bulanan":
+      return {
+        primaryLabel: "Dukung Beasiswa",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Ajukan Calon Penerima",
+        secondaryHref: "/kontak",
+      };
+    case "zakat-fitrah":
+      return {
+        primaryLabel: "Informasi & Layanan Zakat Fitrah",
+        primaryHref: "/kontak",
+        secondaryLabel: "Hubungi Petugas Zakat",
+        secondaryHref: "/kontak",
+      };
+    case "ramadan-berbagi":
+      return {
+        primaryLabel: "Dukung Ramadan Berbagi",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Pilih Program Lainnya",
+        secondaryHref: "/program",
+      };
+    case "qurban":
+      return {
+        primaryLabel: "Dukung Program Qurban",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Konsultasi Program Qurban",
+        secondaryHref: "/kontak",
+      };
+    case "beasiswa-insidental":
+      return {
+        primaryLabel: "Dukung Beasiswa Peduli Pendidikan",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Ajukan Bantuan Pendidikan",
+        secondaryHref: "/kontak",
+      };
+    case "bea-guru":
+      return {
+        primaryLabel: "Dukung Program Bea Guru",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Ajukan Bantuan Guru",
+        secondaryHref: "/kontak",
+      };
+    case "bantuan-bencana":
+      return {
+        primaryLabel: "Dukung Bantuan Bencana",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Bergabung Menjadi Relawan",
+        secondaryHref: "/kontak",
+      };
+    default:
+      return {
+        primaryLabel: "Dukung Program",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Hubungi Pengelola",
+        secondaryHref: "/kontak",
+      };
+  }
+}
+
+export async function generateMetadata({ params }: ProgramDetailProps): Promise<Metadata> {
+  const { slug } = await params;
+  const program = await db.program.findUnique({
+    where: { slug },
+    select: { title: true, summary: true },
+  });
+
+  if (!program) {
+    return { title: "Program Tidak Ditemukan" };
+  }
+
+  return {
+    title: `${program.title} — Ar Rahmah Care`,
+    description: program.summary,
+  };
 }
 
 export default async function ProgramDetailPage({ params }: ProgramDetailProps) {
@@ -59,12 +155,14 @@ export default async function ProgramDetailPage({ params }: ProgramDetailProps) 
   }
 
   const stats = await getProgramStats(program.id, program.targetAmount);
+  const cta = getProgramCta(program.slug);
+  const isTargetSet = program.targetAmount > 0;
 
   return (
     <div className="py-10 sm:py-16 space-y-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Back link */}
-        <div className="mb-6">
+        {/* Back & Share Bar */}
+        <div className="mb-6 flex items-center justify-between gap-4">
           <Link
             href="/program"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-brand-sky-dark transition-colors"
@@ -72,6 +170,7 @@ export default async function ProgramDetailPage({ params }: ProgramDetailProps) 
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Katalog Program</span>
           </Link>
+          <ShareProgramButton title={program.title} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -83,12 +182,16 @@ export default async function ProgramDetailPage({ params }: ProgramDetailProps) 
                 <span className="bg-brand-sky-soft text-brand-sky-dark text-xs font-semibold px-3 py-1 rounded-full">
                   {program.category.name}
                 </span>
-                {program.locationLabel && (
-                  <span className="bg-slate-100 text-slate-600 text-xs font-medium px-3 py-1 rounded-full flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-amber-500" />
-                    <span>{program.locationLabel}</span>
+                <span className="bg-slate-100 text-slate-600 text-xs font-medium px-3 py-1 rounded-full flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-amber-500" />
+                  <span>{program.locationLabel || "Lokasi menyusul"}</span>
+                </span>
+                <span className="bg-slate-100 text-slate-600 text-xs font-medium px-3 py-1 rounded-full flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-brand-sky-dark" />
+                  <span>
+                    {program.startsAt ? formatDateWita(program.startsAt) : "Jadwal menyusul"}
                   </span>
-                )}
+                </span>
                 {program.status === "PAUSED" && (
                   <span className="bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full">
                     Donasi Dijeda Sementara
@@ -106,55 +209,85 @@ export default async function ProgramDetailPage({ params }: ProgramDetailProps) 
             </div>
 
             {/* Media Image */}
-            <div className="relative h-64 sm:h-96 w-full rounded-3xl overflow-hidden border border-border bg-slate-50 flex items-center justify-center shadow-soft">
+            <div className="relative h-64 sm:h-96 w-full rounded-3xl overflow-hidden border border-border bg-gradient-to-br from-brand-sky-soft/60 via-slate-50 to-brand-gold-soft/30 flex items-center justify-center shadow-soft">
               {program.coverImage ? (
                 <Image
                   src={program.coverImage}
                   alt={program.title}
                   fill
                   sizes="(max-width: 1024px) 100vw, 800px"
-                  className="object-contain p-6"
+                  className="object-cover"
                   priority
                 />
               ) : (
-                <div className="text-6xl text-brand-sky">🤲</div>
+                <div className="flex flex-col items-center justify-center text-center gap-2 px-4">
+                  <div className="w-16 h-16 rounded-2xl bg-white border border-border shadow-xs flex items-center justify-center text-3xl">
+                    🤲
+                  </div>
+                  <span className="text-xs font-semibold text-text-primary">
+                    {program.title}
+                  </span>
+                  <span className="text-[11px] text-text-muted">
+                    Foto dokumentasi kegiatan resmi akan diperbarui pengelola
+                  </span>
+                </div>
               )}
             </div>
 
-            {/* Mobile-Only Progress Card */}
+            {/* Mobile-Only Progress & CTA Card */}
             <div className="lg:hidden bg-white rounded-2xl border border-border shadow-soft p-5 space-y-4">
-              <ProgramProgress percentage={stats.progressPercent} />
-              <div className="flex justify-between items-baseline text-xs">
-                <div>
-                  <span className="text-text-muted block">Terkumpul</span>
-                  <span className="text-lg font-bold text-brand-sky-dark font-serif">
-                    {formatRupiah(stats.collectedAmount)}
+              {isTargetSet ? (
+                <>
+                  <ProgramProgress percentage={stats.progressPercent} />
+                  <div className="flex justify-between items-baseline text-xs">
+                    <div>
+                      <span className="text-text-muted block">Terkumpul</span>
+                      <span className="text-lg font-bold text-brand-sky-dark font-serif">
+                        {formatRupiah(stats.collectedAmount)}
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-text-muted block">Target</span>
+                      <span className="font-semibold text-text-primary">
+                        {formatRupiah(program.targetAmount)}
+                      </span>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-text-muted">Dana Terkumpul</span>
+                  <span className="text-base font-bold text-brand-sky-dark font-serif">
+                    {stats.collectedAmount > 0 ? formatRupiah(stats.collectedAmount) : "Informasi menyusul"}
                   </span>
                 </div>
-                <div className="text-right">
-                  <span className="text-text-muted block">Target</span>
-                  <span className="font-semibold text-text-primary">
-                    {program.targetAmount > 0 ? formatRupiah(program.targetAmount) : "Kebutuhan Terbuka"}
-                  </span>
-                </div>
+              )}
+
+              <div className="space-y-2">
+                <Link
+                  href={cta.primaryHref}
+                  className="w-full py-3.5 rounded-xl bg-brand-sky-dark text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2"
+                >
+                  <HeartHandshake className="w-4 h-4 text-brand-gold" />
+                  <span>{cta.primaryLabel}</span>
+                </Link>
+                <Link
+                  href={cta.secondaryHref}
+                  className="w-full py-2.5 rounded-xl border border-border text-text-primary font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-slate-50"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-brand-sky-dark" />
+                  <span>{cta.secondaryLabel}</span>
+                </Link>
               </div>
-              <Link
-                href={`/donasi/${program.slug}`}
-                className="w-full py-3.5 rounded-xl bg-brand-sky-dark text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2"
-              >
-                <HeartHandshake className="w-4 h-4 text-brand-gold" />
-                <span>Donasi Sekarang</span>
-              </Link>
             </div>
 
             {/* Program Description */}
             <div className="bg-white rounded-3xl border border-border shadow-soft p-6 sm:p-8 space-y-6">
               <h2 className="font-serif text-xl font-bold text-text-primary pb-3 border-b border-slate-100">
-                Deskripsi & Urgensi Program
+                Informasi Lengkap Program
               </h2>
-              <div className="prose prose-slate max-w-none text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line">
-                {program.body}
-              </div>
+
+              <ProgramBodyRenderer body={program.body} />
 
               {/* Penerima Manfaat & Penggunaan Dana */}
               {(program.beneficiaryDescription || program.usageOfFunds) && (
@@ -162,7 +295,7 @@ export default async function ProgramDetailPage({ params }: ProgramDetailProps) 
                   {program.beneficiaryDescription && (
                     <div className="bg-surface-subtle p-4 rounded-2xl border border-border">
                       <span className="text-xs font-bold text-brand-sky-dark uppercase tracking-wider block mb-1">
-                        Penerima Manfaat
+                        Sasaran Penerima Manfaat
                       </span>
                       <p className="text-xs text-text-primary leading-relaxed">
                         {program.beneficiaryDescription}
@@ -172,7 +305,7 @@ export default async function ProgramDetailPage({ params }: ProgramDetailProps) 
                   {program.usageOfFunds && (
                     <div className="bg-surface-subtle p-4 rounded-2xl border border-border">
                       <span className="text-xs font-bold text-brand-sky-dark uppercase tracking-wider block mb-1">
-                        Alokasi Dana
+                        Ruang Lingkup Penyaluran
                       </span>
                       <p className="text-xs text-text-primary leading-relaxed">
                         {program.usageOfFunds}
@@ -187,7 +320,7 @@ export default async function ProgramDetailPage({ params }: ProgramDetailProps) 
             {program.updates.length > 0 && (
               <div className="bg-white rounded-3xl border border-border shadow-soft p-6 sm:p-8 space-y-6">
                 <h2 className="font-serif text-xl font-bold text-text-primary pb-3 border-b border-slate-100">
-                  Kabar Terbaru & Penyaluran
+                  Kabar Terbaru &amp; Penyaluran
                 </h2>
                 <div className="space-y-6">
                   {program.updates.map((update) => (
@@ -241,7 +374,7 @@ export default async function ProgramDetailPage({ params }: ProgramDetailProps) 
                 </div>
               ) : (
                 <p className="text-xs text-text-muted text-center py-4">
-                  Jadilah donatur pertama yang menghadirkan kebaikan untuk program ini.
+                  Belum ada catatan donasi terverifikasi. Informasi capaian akan tampil otomatis setelah donasi terkonfirmasi.
                 </p>
               )}
             </div>
@@ -253,14 +386,16 @@ export default async function ProgramDetailPage({ params }: ProgramDetailProps) 
               <div className="space-y-1">
                 <span className="text-xs text-text-muted block">Dana Terkumpul</span>
                 <span className="text-2xl sm:text-3xl font-extrabold text-brand-sky-dark font-serif block">
-                  {formatRupiah(stats.collectedAmount)}
+                  {stats.collectedAmount > 0 ? formatRupiah(stats.collectedAmount) : "Informasi menyusul"}
                 </span>
                 <span className="text-xs text-text-muted block">
-                  dari target {program.targetAmount > 0 ? formatRupiah(program.targetAmount) : "kebutuhan terbuka"}
+                  {isTargetSet
+                    ? `dari target ${formatRupiah(program.targetAmount)}`
+                    : "Target anggaran ditetapkan bertahap oleh pengelola"}
                 </span>
               </div>
 
-              <ProgramProgress percentage={stats.progressPercent} />
+              {isTargetSet && <ProgramProgress percentage={stats.progressPercent} />}
 
               <div className="pt-2 border-t border-slate-100 space-y-2 text-xs">
                 <div className="flex justify-between items-center">
@@ -271,15 +406,28 @@ export default async function ProgramDetailPage({ params }: ProgramDetailProps) 
                   <span className="text-text-muted">Realisasi Tersalurkan:</span>
                   <span className="font-bold text-text-primary">{formatRupiah(stats.disbursedAmount)}</span>
                 </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-text-muted">Periode &amp; Lokasi:</span>
+                  <span className="font-semibold text-text-primary">
+                    {program.locationLabel || "Menyusul"}
+                  </span>
+                </div>
               </div>
 
-              <div className="space-y-3 pt-2">
+              <div className="space-y-2.5 pt-2">
                 <Link
-                  href={`/donasi/${program.slug}`}
-                  className="w-full py-4 rounded-2xl bg-brand-sky-dark hover:bg-brand-sky-deep text-white font-bold text-sm shadow-soft hover:shadow-float transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5"
+                  href={cta.primaryHref}
+                  className="w-full py-4 rounded-2xl bg-brand-sky-dark hover:bg-brand-sky-deep text-white font-bold text-sm shadow-soft hover:shadow-float transition-colors flex items-center justify-center gap-2"
                 >
                   <HeartHandshake className="w-5 h-5 text-brand-gold" />
-                  <span>Donasi Sekarang</span>
+                  <span>{cta.primaryLabel}</span>
+                </Link>
+                <Link
+                  href={cta.secondaryHref}
+                  className="w-full py-3 rounded-2xl border border-border bg-white hover:bg-slate-50 text-text-primary font-semibold text-xs transition-colors flex items-center justify-center gap-1.5"
+                >
+                  <MessageCircle className="w-4 h-4 text-brand-sky-dark" />
+                  <span>{cta.secondaryLabel}</span>
                 </Link>
                 <div className="flex items-center justify-center gap-1.5 text-xs text-text-muted pt-1">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
