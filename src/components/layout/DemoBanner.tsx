@@ -1,7 +1,24 @@
 import Link from "next/link";
-import { AlertCircle, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
+import { db } from "@/lib/db";
 
-export function DemoBanner() {
+export async function DemoBanner() {
+  let isDemoMode = false;
+
+  try {
+    const setting = await db.organizationSetting.findUnique({
+      where: { id: "default" },
+      select: { demoMode: true },
+    });
+    isDemoMode = setting?.demoMode ?? false;
+  } catch {
+    isDemoMode = false;
+  }
+
+  if (!isDemoMode) {
+    return null;
+  }
+
   return (
     <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-xs md:text-sm">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">

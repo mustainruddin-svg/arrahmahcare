@@ -72,6 +72,7 @@ export async function updateOrganizationSettingsAction(formData: FormData) {
     },
   });
 
+  revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/kontak");
   revalidatePath("/tentang");

@@ -17,6 +17,15 @@ import {
   Loader2,
 } from "lucide-react";
 
+interface PaymentConfig {
+  demoMode: boolean;
+  qrisImageUrl: string;
+  verifiedBankName: string;
+  verifiedAccountNo: string;
+  verifiedAccountName: string;
+  whatsapp: string;
+}
+
 interface PaymentSimulatorProps {
   donation: {
     id: string;
@@ -36,12 +45,19 @@ interface PaymentSimulatorProps {
       slug: string;
     };
   };
+  paymentConfig?: PaymentConfig;
 }
 
-export function PaymentSimulator({ donation: initialDonation }: PaymentSimulatorProps) {
+export function PaymentSimulator({ donation: initialDonation, paymentConfig }: PaymentSimulatorProps) {
   const [donation, setDonation] = useState(initialDonation);
   const [isProcessing, setIsProcessing] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
+
+  const isDemoMode = paymentConfig?.demoMode ?? false;
+  const qrisImageUrl = paymentConfig?.qrisImageUrl || "/brand/qris-ar-rahmah-care.jpg";
+  const bankName = paymentConfig?.verifiedBankName || "Bank Syariah Indonesia (BSI)";
+  const accountNo = paymentConfig?.verifiedAccountNo || "7192-8831-22";
+  const accountName = paymentConfig?.verifiedAccountName || "Ar-Rahmah Care - Yayasan Ar-Rahmah Sulawesi";
 
   const handleSimulateStatus = async (targetStatus: "settlement" | "expire") => {
     setIsProcessing(true);
@@ -122,8 +138,8 @@ export function PaymentSimulator({ donation: initialDonation }: PaymentSimulator
         </p>
       </div>
 
-      {/* Sandbox Simulator Floating Box for testing */}
-      {isPending && (
+      {/* Sandbox Simulator Floating Box for testing (Only shown in Demo Mode) */}
+      {isPending && isDemoMode && (
         <div className="bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-2 text-amber-900 font-bold text-sm">
             <ShieldAlert className="w-4 h-4 text-amber-600" />
@@ -178,24 +194,33 @@ export function PaymentSimulator({ donation: initialDonation }: PaymentSimulator
             <div className="bg-slate-50 p-6 rounded-2xl border border-border text-center space-y-4">
               <div className="flex items-center justify-center gap-2 text-xs font-semibold text-text-primary">
                 <QrCode className="w-4 h-4 text-brand-sky-dark" />
-                <span>Scan Kode QRIS di bawah ini</span>
+                <span>Scan Kode QRIS Resmi Yayasan Ar-Rahmah</span>
               </div>
 
-              {/* QR Code Graphic Placeholder */}
-              <div className="w-48 h-48 mx-auto bg-white p-3 rounded-xl border border-slate-200 flex flex-col items-center justify-center shadow-inner relative">
-                <div className="w-full h-full border-2 border-dashed border-slate-300 rounded-lg flex flex-col items-center justify-center p-2 text-center">
-                  <QrCode className="w-20 h-20 text-slate-700 mb-1" />
-                  <span className="text-[10px] text-slate-500 font-mono font-bold">
-                    QRIS AR-RAHMAH CARE
-                  </span>
-                  <span className="text-[8px] text-slate-400">
-                    NMID: ID1020029381 (Sandbox)
-                  </span>
+              {/* Official QRIS Image */}
+              <div className="max-w-xs mx-auto bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="relative w-full aspect-[3/4] rounded-xl overflow-hidden bg-white">
+                  <Image
+                    src={qrisImageUrl}
+                    alt="QRIS Resmi Yayasan Ar Rahmah - Ar Rahmah Care"
+                    fill
+                    sizes="(max-width: 768px) 80vw, 320px"
+                    className="object-contain"
+                    priority
+                  />
                 </div>
               </div>
 
               <p className="text-xs text-text-muted max-w-sm mx-auto leading-relaxed">
                 Dapat di-scan menggunakan seluruh aplikasi mobile banking (BSI, BCA, Mandiri, BRI, BNI) dan dompet digital (GoPay, OVO, Dana, ShopeePay, LinkAja).
+              </p>
+
+              <p className="text-xs text-text-muted max-w-sm mx-auto leading-relaxed pt-2 border-t border-slate-200/70">
+                Setelah melakukan pembayaran QRIS, silakan konfirmasi melalui halaman{" "}
+                <Link href="/konfirmasi-donasi" className="text-brand-sky-dark underline font-semibold">
+                  Konfirmasi Donasi
+                </Link>{" "}
+                agar tim kami dapat segera menerbitkan kuitansi sah.
               </p>
             </div>
           ) : (
@@ -207,17 +232,17 @@ export function PaymentSimulator({ donation: initialDonation }: PaymentSimulator
               </div>
               <div className="bg-white p-4 rounded-xl border border-border flex items-center justify-between">
                 <div>
-                  <span className="text-xs text-text-muted block">Bank Syariah Indonesia (BSI)</span>
+                  <span className="text-xs text-text-muted block">{bankName}</span>
                   <span className="text-base font-mono font-bold text-text-primary block">
-                    7192-8831-22
+                    {accountNo}
                   </span>
                   <span className="text-[11px] text-slate-500">
-                    a.n. Ar-Rahmah Care - Yayasan Ar-Rahmah Sulawesi
+                    a.n. {accountName}
                   </span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => copyToClipboard("7192883122")}
+                  onClick={() => copyToClipboard(accountNo.replace(/[^0-9]/g, ""))}
                   className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-brand-sky-dark hover:bg-slate-50 flex items-center gap-1"
                 >
                   <Copy className="w-3.5 h-3.5" />

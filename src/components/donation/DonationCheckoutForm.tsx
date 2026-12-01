@@ -239,7 +239,7 @@ export function DonationCheckoutForm({
                 GoPay, OVO, Dana, ShopeePay, BSI Mobile, dan semua m-Banking
               </span>
               <span className="inline-block mt-1 text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
-                Verifikasi Otomatis
+                Scan &amp; Bayar Instan
               </span>
             </div>
           </button>
