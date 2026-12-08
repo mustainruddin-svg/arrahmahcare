@@ -32,8 +32,6 @@ function getPresetOptions(slug: string): PresetOption[] {
         { amount: 50000, label: "2 Porsi Bergizi" },
         { amount: 100000, label: "4 Porsi Bergizi" },
         { amount: 250000, label: "10 Porsi Bergizi" },
-        { amount: 500000, label: "20 Porsi Bergizi" },
-        { amount: 1000000, label: "40 Porsi Bergizi" },
       ];
     case "ramadhan-berbagi-buka-puasa":
       return [
@@ -41,8 +39,6 @@ function getPresetOptions(slug: string): PresetOption[] {
         { amount: 70000, label: "2 Paket Ifthar" },
         { amount: 175000, label: "5 Paket Ifthar" },
         { amount: 350000, label: "10 Paket Ifthar" },
-        { amount: 700000, label: "20 Paket Ifthar" },
-        { amount: 1750000, label: "50 Paket Ifthar" },
       ];
     case "ramadhan-bingkisan-keluarga-dhuafa":
       return [
@@ -64,8 +60,6 @@ function getPresetOptions(slug: string): PresetOption[] {
         { amount: 50000 },
         { amount: 100000 },
         { amount: 250000 },
-        { amount: 500000 },
-        { amount: 1000000 },
       ];
   }
 }
@@ -89,7 +83,9 @@ export function DonationCheckoutForm({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const effectiveAmount = customAmount ? parseInt(customAmount.replace(/[^0-9]/g, ""), 10) || 0 : amount;
+  const effectiveAmount = customAmount
+    ? parseInt(customAmount.replace(/[^0-9]/g, ""), 10) || 0
+    : amount;
 
   const handleSelectPreset = (val: number) => {
     setAmount(val);
@@ -134,7 +130,6 @@ export function DonationCheckoutForm({
         throw new Error(data.error || "Gagal membuat transaksi donasi");
       }
 
-      // Redirect to status & simulator page
       router.push(`/donasi/status/${data.orderId}`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Terjadi kesalahan saat memproses donasi";
@@ -144,20 +139,20 @@ export function DonationCheckoutForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-border shadow-soft p-6 sm:p-8">
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white rounded-[30px] border border-border shadow-float p-5 sm:p-8 space-y-6"
+    >
       {errorMessage && (
-        <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
+        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-start gap-2.5">
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-red-600" />
           <span>{errorMessage}</span>
         </div>
       )}
 
-      {/* 1. Pilih Nominal */}
-      <div className="mb-8">
-        <label className="block text-sm font-bold text-text-primary mb-3">
-          1. Pilih Nominal Donasi
-        </label>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4">
+      {/* 1. 2x2 Grid of Large Clean Amount Tiles (Screen 3 Style) */}
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-3">
           {presetOptions.map((opt) => {
             const isSelected = !customAmount && amount === opt.amount;
             return (
@@ -165,145 +160,63 @@ export function DonationCheckoutForm({
                 key={`${opt.amount}-${opt.label || "val"}`}
                 type="button"
                 onClick={() => handleSelectPreset(opt.amount)}
-                className={`py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all text-center ${
+                className={`py-5 px-3 rounded-2xl border-2 text-center transition-all ${
                   isSelected
-                    ? "bg-brand-sky-soft border-brand-sky-dark text-brand-sky-deep shadow-sm"
-                    : "bg-white border-border text-text-primary hover:border-slate-300 hover:bg-slate-50"
+                    ? "bg-brand-sky-soft/50 border-brand-sky-dark text-brand-sky-deep shadow-soft"
+                    : "bg-white border-border text-text-primary shadow-xs hover:border-brand-sky/60"
                 }`}
               >
                 {opt.label && (
-                  <span className="block text-[11px] font-medium text-brand-sky-dark mb-0.5">
+                  <span className="block text-[11px] font-semibold text-brand-sky-dark mb-1">
                     {opt.label}
                   </span>
                 )}
-                <span>{formatRupiah(opt.amount)}</span>
+                <span className="text-base sm:text-lg font-extrabold block">
+                  {formatRupiah(opt.amount)}
+                </span>
               </button>
             );
           })}
         </div>
 
+        {/* Enter Price Manually Pill Input (Screen 3 Style) */}
         <div>
-          <label className="text-xs text-text-muted block mb-1.5 font-medium">
-            Atau masukkan nominal lainnya:
-          </label>
-          <div className="relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500">
-              Rp
-            </span>
-            <input
-              type="text"
-              inputMode="numeric"
-              placeholder="Contoh: 150.000"
-              value={customAmount ? parseInt(customAmount, 10).toLocaleString("id-ID") : ""}
-              onChange={handleCustomChange}
-              className="w-full pl-12 pr-4 py-3 rounded-xl border border-border text-sm font-bold text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-brand-sky"
-            />
-          </div>
-          <span className="text-[11px] text-text-muted mt-1 block">
-            Minimal donasi Rp 10.000
-          </span>
+          <input
+            type="text"
+            inputMode="numeric"
+            aria-label="Masukkan nominal lainnya"
+            placeholder="Masukkan nominal lainnya (min. Rp 10.000)"
+            value={customAmount ? `Rp ${parseInt(customAmount, 10).toLocaleString("id-ID")}` : ""}
+            onChange={handleCustomChange}
+            className="w-full px-4 py-3.5 rounded-2xl bg-surface-subtle border border-border text-center text-sm font-bold text-text-primary placeholder:text-text-muted placeholder:font-medium focus:outline-none focus:ring-2 focus:ring-brand-sky focus:bg-white transition-colors"
+          />
         </div>
       </div>
 
-      {/* 2. Data Donatur */}
-      <div className="mb-8 pt-6 border-t border-slate-100">
-        <label className="block text-sm font-bold text-text-primary mb-3">
-          2. Data Donatur
+      {/* 2. Metode Pembayaran (Screen 3 Horizontal Cards) */}
+      <div className="space-y-3 pt-2 border-t border-border/70">
+        <label className="block text-sm font-extrabold text-text-primary">
+          Metode Pembayaran
         </label>
-
-        <div className="space-y-4">
-          <div>
-            <div className="flex justify-between items-center mb-1">
-              <label className="text-xs font-semibold text-text-primary">
-                Nama Lengkap
-              </label>
-              <label className="flex items-center gap-1.5 text-xs text-text-muted cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isAnonymous}
-                  onChange={(e) => setIsAnonymous(e.target.checked)}
-                  className="rounded text-brand-sky-dark focus:ring-brand-sky"
-                />
-                <span>Sembunyikan nama (Hamba Allah)</span>
-              </label>
-            </div>
-            <input
-              type="text"
-              disabled={isAnonymous}
-              placeholder={isAnonymous ? "Hamba Allah" : "Nama Anda atau orang tua"}
-              value={isAnonymous ? "Hamba Allah" : donorName}
-              onChange={(e) => setDonorName(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-border text-sm disabled:bg-slate-50 disabled:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-sky"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-semibold text-text-primary block mb-1">
-                Email (untuk kuitansi digital)
-              </label>
-              <input
-                type="email"
-                placeholder="nama@email.com"
-                value={donorEmail}
-                onChange={(e) => setDonorEmail(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-text-primary block mb-1">
-                WhatsApp / No. HP (opsional)
-              </label>
-              <input
-                type="tel"
-                placeholder="081234567890"
-                value={donorPhone}
-                onChange={(e) => setDonorPhone(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="text-xs font-semibold text-text-primary block mb-1">
-              Doa atau Pesan Kebaikan (opsional)
-            </label>
-            <textarea
-              rows={2}
-              placeholder="Tuliskan doa atau pesan untuk adik-adik dan saudara kita..."
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Metode Pembayaran */}
-      <div className="mb-8 pt-6 border-t border-slate-100">
-        <label className="block text-sm font-bold text-text-primary mb-3">
-          3. Pilih Metode Pembayaran
-        </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => setPaymentMethod("mock_qris")}
-            className={`p-4 rounded-2xl border text-left flex items-start gap-3 transition-all ${
+            className={`p-4 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-2 transition-all ${
               paymentMethod === "mock_qris"
-                ? "bg-brand-sky-soft border-brand-sky-dark shadow-sm"
-                : "bg-white border-border hover:bg-slate-50"
+                ? "bg-brand-sky-soft/50 border-brand-sky-dark shadow-soft"
+                : "bg-white border-border hover:border-brand-sky/60"
             }`}
           >
-            <div className="w-10 h-10 rounded-xl bg-white border border-border flex items-center justify-center text-brand-sky-dark shadow-xs flex-shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-brand-sky-soft flex items-center justify-center text-brand-sky-dark">
               <QrCode className="w-5 h-5" />
             </div>
             <div>
-              <span className="font-bold text-sm block text-text-primary">QRIS Instant</span>
-              <span className="text-xs text-text-muted block">
-                GoPay, OVO, Dana, ShopeePay, BSI Mobile, dan semua m-Banking
+              <span className="font-bold text-xs sm:text-sm block text-text-primary">
+                QRIS Resmi
               </span>
-              <span className="inline-block mt-1 text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
-                Scan &amp; Bayar Instan
+              <span className="text-[11px] text-text-muted block">
+                Semua e-Wallet &amp; m-Banking
               </span>
             </div>
           </button>
@@ -311,69 +224,114 @@ export function DonationCheckoutForm({
           <button
             type="button"
             onClick={() => setPaymentMethod("manual_bank_transfer")}
-            className={`p-4 rounded-2xl border text-left flex items-start gap-3 transition-all ${
+            className={`p-4 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-2 transition-all ${
               paymentMethod === "manual_bank_transfer"
-                ? "bg-brand-sky-soft border-brand-sky-dark shadow-sm"
-                : "bg-white border-border hover:bg-slate-50"
+                ? "bg-brand-sky-soft/50 border-brand-sky-dark shadow-soft"
+                : "bg-white border-border hover:border-brand-sky/60"
             }`}
           >
-            <div className="w-10 h-10 rounded-xl bg-white border border-border flex items-center justify-center text-brand-sky-dark shadow-xs flex-shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-brand-gold-soft flex items-center justify-center text-brand-gold-dark">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <span className="font-bold text-sm block text-text-primary">Transfer Bank BSI</span>
-              <span className="text-xs text-text-muted block">
-                Rekening resmi Ar-Rahmah Care via Bank Syariah Indonesia
+              <span className="font-bold text-xs sm:text-sm block text-text-primary">
+                Transfer BSI
               </span>
-              <span className="inline-block mt-1 text-[10px] font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md">
-                Konfirmasi Manual / Cepat
+              <span className="text-[11px] text-text-muted block">
+                Bank Syariah Indonesia
               </span>
             </div>
           </button>
         </div>
       </div>
 
-      {/* Summary Box & CTA */}
-      <div className="bg-surface-subtle p-5 rounded-2xl border border-border mb-6">
-        <div className="flex justify-between items-center text-sm mb-1.5">
-          <span className="text-text-muted">Program:</span>
-          <span className="font-semibold text-text-primary text-right max-w-[240px] truncate">
-            {programTitle}
-          </span>
+      {/* 3. Data Donatur Ringkas */}
+      <div className="space-y-3 pt-2 border-t border-border/70">
+        <div className="flex justify-between items-center">
+          <label className="text-sm font-extrabold text-text-primary">
+            Data Donatur
+          </label>
+          <label className="flex items-center gap-1.5 text-xs text-text-muted cursor-pointer">
+            <input
+              type="checkbox"
+              checked={isAnonymous}
+              onChange={(e) => setIsAnonymous(e.target.checked)}
+              className="rounded text-brand-sky-dark focus:ring-brand-sky"
+            />
+            <span>Hamba Allah</span>
+          </label>
         </div>
-        <div className="flex justify-between items-center text-sm pt-2 border-t border-slate-200/60">
-          <span className="font-semibold text-text-primary">Total Donasi:</span>
-          <span className="text-xl font-extrabold text-brand-sky-dark font-serif">
+
+        <input
+          type="text"
+          disabled={isAnonymous}
+          placeholder={isAnonymous ? "Hamba Allah" : "Nama lengkap donatur"}
+          value={isAnonymous ? "Hamba Allah" : donorName}
+          onChange={(e) => setDonorName(e.target.value)}
+          className="w-full px-4 py-3 rounded-2xl border border-border bg-surface-subtle/50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:bg-white disabled:bg-slate-100"
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input
+            type="tel"
+            placeholder="No. WhatsApp (opsional)"
+            value={donorPhone}
+            onChange={(e) => setDonorPhone(e.target.value)}
+            className="w-full px-4 py-3 rounded-2xl border border-border bg-surface-subtle/50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:bg-white"
+          />
+          <input
+            type="email"
+            placeholder="Email kuitansi (opsional)"
+            value={donorEmail}
+            onChange={(e) => setDonorEmail(e.target.value)}
+            className="w-full px-4 py-3 rounded-2xl border border-border bg-surface-subtle/50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:bg-white"
+          />
+        </div>
+
+        <textarea
+          rows={2}
+          placeholder="Doa atau pesan kebaikan (opsional)"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          className="w-full px-4 py-2.5 rounded-2xl border border-border bg-surface-subtle/50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:bg-white"
+        />
+      </div>
+
+      {/* Total & Primary CTA */}
+      <div className="space-y-3 pt-2">
+        <div className="bg-surface rounded-2xl border border-border px-4 py-3 flex items-center justify-between text-xs sm:text-sm">
+          <span className="text-text-muted truncate pr-3">{programTitle}</span>
+          <span className="font-extrabold text-brand-sky-dark flex-shrink-0">
             {formatRupiah(effectiveAmount)}
           </span>
         </div>
-      </div>
 
-      <button
-        type="submit"
-        disabled={isLoading || effectiveAmount < 10000}
-        className="w-full py-4 rounded-2xl bg-brand-sky-dark hover:bg-brand-sky-deep text-white font-bold text-base shadow-soft hover:shadow-float transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {isLoading ? (
-          <>
-            <Loader2 className="w-5 h-5 animate-spin" />
-            <span>Membuat Sesi Donasi...</span>
-          </>
-        ) : (
-          <>
-            <Heart className="w-5 h-5 text-brand-gold fill-brand-gold" />
-            <span>Lanjutkan Pembayaran Donasi</span>
-          </>
-        )}
-      </button>
+        <button
+          type="submit"
+          disabled={isLoading || effectiveAmount < 10000}
+          className="w-full py-4 rounded-2xl bg-brand-sky-dark hover:bg-brand-sky-deep text-white font-bold text-sm sm:text-base shadow-float transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" />
+              <span>Memproses Sesi Pembayaran...</span>
+            </>
+          ) : (
+            <>
+              <Heart className="w-5 h-5 text-brand-gold fill-brand-gold" />
+              <span>Lanjutkan Pembayaran</span>
+            </>
+          )}
+        </button>
 
-      <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-text-muted text-center">
-        <ShieldCheck className="w-4 h-4 text-emerald-600" />
-        <span>
-          {demoMode
-            ? "Aman & Terenkripsi · Mode Sandbox Simulasi Aktif"
-            : "Aman & Terenkripsi · Dikelola Resmi Yayasan Ar-Rahmah Sulawesi"}
-        </span>
+        <div className="flex items-center justify-center gap-1.5 text-[11px] text-text-muted text-center">
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          <span>
+            {demoMode
+              ? "Aman & Terenkripsi · Mode Sandbox Simulasi Aktif"
+              : "Aman & Terenkripsi · Dikelola Resmi Yayasan Ar-Rahmah Sulawesi"}
+          </span>
+        </div>
       </div>
     </form>
   );

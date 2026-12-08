@@ -23,7 +23,7 @@ export function ProgramProgress({
           </span>
         </div>
       )}
-      <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+      <div className="w-full bg-surface-subtle rounded-full h-2 overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-700 ease-out ${
             colorScheme === "gold"

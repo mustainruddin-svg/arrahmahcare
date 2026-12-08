@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { DonationCheckoutForm } from "@/components/donation/DonationCheckoutForm";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 export const revalidate = 60;
 
@@ -37,30 +37,26 @@ export default async function DonationCheckoutPage({ params }: DonationPageProps
   }
 
   return (
-    <div className="py-10 sm:py-16">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        {/* Back Link */}
-        <div className="mb-6">
+    <div className="py-6 sm:py-12 pb-16">
+      <div className="max-w-lg mx-auto px-4 sm:px-6 space-y-5">
+        {/* Screen 3 Style Top Bar */}
+        <div className="flex items-center justify-between gap-3">
           <Link
             href={`/program/${program.slug}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-brand-sky-dark transition-colors"
+            aria-label="Kembali ke detail program"
+            className="w-10 h-10 rounded-2xl bg-white border border-border shadow-xs flex items-center justify-center text-text-primary hover:text-brand-sky-dark transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Detail Program</span>
           </Link>
-        </div>
-
-        {/* Page Title & Program Header */}
-        <div className="mb-8 text-center space-y-2">
-          <span className="text-xs font-bold text-brand-sky-dark uppercase tracking-wider bg-brand-sky-soft px-3 py-1 rounded-full">
-            Formulir Donasi Online
-          </span>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-text-primary">
-            {program.title}
-          </h1>
-          <p className="text-xs sm:text-sm text-text-muted max-w-lg mx-auto">
-            Setiap rupiah amanah yang Anda titipkan akan disalurkan tepat sasaran dan dilaporkan secara berkala.
-          </p>
+          <div className="text-center">
+            <h1 className="text-base sm:text-lg font-extrabold text-text-primary">
+              Pembayaran Donasi
+            </h1>
+            <p className="text-[11px] text-text-muted truncate max-w-[230px]">
+              {program.title}
+            </p>
+          </div>
+          <div className="w-10" aria-hidden="true" />
         </div>
 
         {/* Checkout Form */}

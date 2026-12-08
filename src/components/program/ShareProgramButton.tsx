@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Share2, Check } from "lucide-react";
+import { Send, Check } from "lucide-react";
 
 export function ShareProgramButton({ title }: { title: string }) {
   const [copied, setCopied] = useState(false);
@@ -29,18 +29,16 @@ export function ShareProgramButton({ title }: { title: string }) {
     <button
       type="button"
       onClick={handleShare}
-      className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-brand-sky-dark bg-white border border-border px-3.5 py-1.5 rounded-full transition-colors"
+      aria-label={copied ? "Tautan disalin" : "Bagikan program"}
+      className="h-10 min-w-[40px] px-3 rounded-2xl bg-white/95 border border-border shadow-xs flex items-center justify-center gap-1.5 text-xs font-semibold text-text-primary hover:text-brand-sky-dark transition-colors"
     >
       {copied ? (
         <>
-          <Check className="w-3.5 h-3.5 text-emerald-600" />
-          <span className="text-emerald-700">Tautan Disalin</span>
+          <Check className="w-4 h-4 text-emerald-600" />
+          <span className="text-emerald-700">Disalin</span>
         </>
       ) : (
-        <>
-          <Share2 className="w-3.5 h-3.5" />
-          <span>Bagikan</span>
-        </>
+        <Send className="w-4 h-4" />
       )}
     </button>
   );

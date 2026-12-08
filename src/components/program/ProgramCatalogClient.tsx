@@ -62,7 +62,7 @@ export function ProgramCatalogClient({
       {/* Search & Category Filter */}
       <div className="space-y-4 mb-10">
         {/* Search Input */}
-        <div className="max-w-md mx-auto relative">
+        <div id="cari" className="max-w-md mx-auto relative">
           <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"

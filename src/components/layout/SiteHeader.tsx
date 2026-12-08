@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, HeartHandshake, ShieldCheck } from "lucide-react";
+import { Menu, X, Search, HeartHandshake } from "lucide-react";
 
 export function SiteHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -13,7 +13,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrolled = window.scrollY > 20;
+      const scrolled = window.scrollY > 12;
       setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -30,7 +30,6 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
 
-  // Close mobile menu on page transition
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
@@ -47,48 +46,48 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-shadow duration-200 ${
-        isScrolled
-          ? "bg-white shadow-sm border-b border-border/80 py-3"
-          : "bg-white border-b border-border/50 py-4"
+      className={`sticky top-0 z-40 transition-shadow duration-200 bg-white/95 border-b ${
+        isScrolled ? "shadow-xs border-border py-2.5" : "border-border/60 py-3.5"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
-          {/* Logo & Brand Identity */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative w-11 h-11 md:w-12 md:h-12 rounded-xl overflow-hidden shadow-sm border border-border/60 bg-white p-0.5 transition-transform duration-300 group-hover:scale-105">
+        <div className="flex items-center justify-between gap-3">
+          {/* Left: Avatar / Logo & Greeting */}
+          <Link href="/" className="flex items-center gap-3 group min-w-0">
+            <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl overflow-hidden shadow-xs border border-border bg-white p-0.5 flex-shrink-0">
               <Image
                 src="/brand/ar-rahmah-care.jpg"
                 alt="Logo Ar-Rahmah Care"
                 fill
-                sizes="48px"
+                sizes="44px"
                 className="object-contain"
                 priority
               />
             </div>
-            <div className="flex flex-col">
-              <span className="font-serif text-lg md:text-xl font-bold tracking-tight text-text-primary group-hover:text-brand-sky-dark transition-colors">
-                Ar-Rahmah Care
+            <div className="flex flex-col min-w-0">
+              <span className="text-[11px] font-medium text-text-muted leading-none mb-0.5">
+                Assalamu&apos;alaikum, Sahabat
               </span>
-              <span className="text-[11px] font-medium text-text-muted tracking-wide -mt-0.5">
-                Amanah · Transparan · Sosial
+              <span className="text-base sm:text-lg font-extrabold tracking-tight text-text-primary group-hover:text-brand-sky-dark transition-colors truncate">
+                Ar-Rahmah Care
               </span>
             </div>
           </Link>
 
-          {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-7">
+          {/* Center: Desktop Nav Pills */}
+          <nav aria-label="Utama" className="hidden lg:flex items-center gap-1 bg-surface p-1 rounded-2xl border border-border">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
+              const isActive =
+                pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`text-sm font-medium transition-colors hover:text-brand-sky-dark ${
+                  aria-current={isActive ? "page" : undefined}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                     isActive
-                      ? "text-brand-sky-dark font-semibold border-b-2 border-brand-sky pb-0.5"
-                      : "text-text-muted"
+                      ? "bg-white text-brand-sky-dark shadow-xs"
+                      : "text-text-muted hover:text-text-primary"
                   }`}
                 >
                   {link.label}
@@ -97,34 +96,35 @@ export function SiteHeader() {
             })}
           </nav>
 
-          {/* Right Action Buttons */}
-          <div className="hidden sm:flex items-center gap-3">
+          {/* Right: Search Icon Tile + CTA + Mobile Menu Button */}
+          <div className="flex items-center gap-2">
             <Link
-              href="/program"
-              className="text-xs md:text-sm font-semibold text-brand-sky-dark bg-brand-sky-soft hover:bg-brand-sky-soft/80 px-4 py-2 rounded-full transition-all"
+              href="/program#cari"
+              aria-label="Cari program donasi"
+              className="w-10 h-10 rounded-2xl bg-surface hover:bg-brand-sky-soft border border-border flex items-center justify-center text-text-primary hover:text-brand-sky-dark transition-colors"
             >
-              Lihat Program
+              <Search className="w-4 h-4" />
             </Link>
+
             <Link
               href="/program"
-              className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-white bg-brand-sky-dark hover:bg-brand-sky-deep shadow-soft hover:shadow-float px-5 py-2.5 rounded-full transition-all transform hover:-translate-y-0.5"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-white bg-brand-sky-dark hover:bg-brand-sky-deep shadow-soft px-4 py-2.5 rounded-2xl transition-colors"
             >
               <HeartHandshake className="w-4 h-4 text-brand-gold" />
-              <span>Donasi Sekarang</span>
+              <span>Donasi</span>
             </Link>
-          </div>
 
-          {/* Mobile Menu Hamburger Button */}
-          <button
-            type="button"
-            className="lg:hidden p-2 rounded-xl text-text-primary hover:bg-surface-subtle border border-border"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-navigation"
-            aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+            <button
+              type="button"
+              className="lg:hidden w-10 h-10 rounded-2xl bg-surface hover:bg-brand-sky-soft border border-border flex items-center justify-center text-text-primary"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
+              aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -132,17 +132,21 @@ export function SiteHeader() {
       {mobileMenuOpen && (
         <div
           id="mobile-navigation"
-          className="lg:hidden fixed inset-x-0 top-[73px] bg-white border-b border-border shadow-xl px-6 py-6 transition-all duration-300 max-h-[calc(100vh-80px)] overflow-y-auto"
+          className="lg:hidden fixed inset-x-0 top-[65px] bg-white border-b border-border shadow-float px-5 py-5 max-h-[calc(100dvh-70px)] overflow-y-auto z-50"
         >
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
+              const isActive =
+                pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`text-base font-medium py-2 border-b border-slate-100 ${
-                    isActive ? "text-brand-sky-dark font-semibold" : "text-text-primary"
+                  aria-current={isActive ? "page" : undefined}
+                  className={`text-sm font-semibold px-4 py-3 rounded-2xl transition-colors ${
+                    isActive
+                      ? "bg-brand-sky-soft text-brand-sky-dark"
+                      : "text-text-primary hover:bg-surface"
                   }`}
                   onClick={() => setMobileMenuOpen(false)}
                 >
@@ -150,17 +154,17 @@ export function SiteHeader() {
                 </Link>
               );
             })}
-            <div className="pt-2 flex flex-col gap-3">
+            <div className="pt-3 mt-2 border-t border-border flex flex-col gap-2.5">
               <Link
                 href="/program"
-                className="w-full text-center py-3 rounded-xl bg-brand-sky-dark text-white font-semibold text-sm shadow-md"
+                className="w-full text-center py-3 rounded-2xl bg-brand-sky-dark text-white font-bold text-sm shadow-soft"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                🤲 Donasi Sekarang
+                Donasi Sekarang
               </Link>
               <Link
                 href="/konfirmasi-donasi"
-                className="w-full text-center py-2.5 rounded-xl border border-border text-text-primary font-medium text-sm hover:bg-slate-50"
+                className="w-full text-center py-2.5 rounded-2xl border border-border text-text-primary font-semibold text-xs hover:bg-surface"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Konfirmasi Transfer Manual

@@ -7,15 +7,15 @@
     --brand-sky: #51C3FF;
     --brand-sky-dark: #0876AE;
     --brand-sky-deep: #055B88;
-    --brand-sky-soft: #EAF8FF;
+    --brand-sky-soft: #E6F5FC;
     --brand-gold: #F3AF01;
     --brand-gold-dark: #C88E00;
     --brand-gold-soft: #FFF4CF;
-    --surface: #FFFFFF;
-    --surface-subtle: #F8FBFE;
+    --surface: #F4FAFD;
+    --surface-subtle: #EEF6FA;
     --text-primary: #132331;
     --text-muted: #64748B;
-    --border: #DCEAF3;
+    --border: #E1EFF6;
   }
 
   html {
@@ -30,17 +30,19 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-sans), 'Plus Jakarta Sans', sans-serif;
     color: var(--text-primary);
+    letter-spacing: -0.02em;
   }
 }
 
 /* Custom subtle scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
@@ -53,5 +55,12 @@
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }

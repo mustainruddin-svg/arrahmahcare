@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
-  display: "swap",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-serif",
   display: "swap",
 });
 
@@ -56,8 +51,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${jakarta.variable} ${playfair.variable}`}>
-      <body className="min-h-screen bg-white text-text-primary antialiased selection:bg-brand-sky-soft selection:text-brand-sky-deep">
+    <html lang="id" className={jakarta.variable}>
+      <body className="min-h-screen bg-surface text-text-primary font-sans antialiased selection:bg-brand-sky-soft selection:text-brand-sky-deep">
         {children}
       </body>
     </html>

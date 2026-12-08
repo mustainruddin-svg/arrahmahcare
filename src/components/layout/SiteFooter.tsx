@@ -40,27 +40,27 @@ export function SiteFooter() {
           {/* Col 2: Program Utama */}
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">
-              Program Penyaluran
+              Klaster Program
             </h3>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link href="/program" className="hover:text-brand-sky transition-colors">
-                  Beasiswa Santri Yatim & Dhuafa
+                <Link href="/program?kategori=rutin-pemberdayaan" className="hover:text-brand-sky transition-colors">
+                  Program Rutin &amp; Pemberdayaan
                 </Link>
               </li>
               <li>
-                <Link href="/program" className="hover:text-brand-sky transition-colors">
-                  Bantuan Bencana & Pangan Darurat
+                <Link href="/program?kategori=ramadhan-rahmah" className="hover:text-brand-sky transition-colors">
+                  Ramadhan Rahmah
                 </Link>
               </li>
               <li>
-                <Link href="/program" className="hover:text-brand-sky transition-colors">
-                  Renovasi Sarana Ibadah & Belajar
+                <Link href="/program?kategori=idul-adha-qurban" className="hover:text-brand-sky transition-colors">
+                  Qurban Berkah
                 </Link>
               </li>
               <li>
-                <Link href="/program" className="hover:text-brand-sky transition-colors">
-                  Sedekah Daging Sepanjang Tahun
+                <Link href="/program?kategori=insidental-respons" className="hover:text-brand-sky transition-colors">
+                  Insidental &amp; Tanggap Bencana
                 </Link>
               </li>
               <li>
