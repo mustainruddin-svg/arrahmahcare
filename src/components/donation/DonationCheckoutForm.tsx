@@ -9,17 +9,76 @@ interface DonationCheckoutFormProps {
   programId: string;
   programTitle: string;
   programSlug: string;
+  demoMode?: boolean;
 }
 
-const PRESET_AMOUNTS = [25000, 50000, 100000, 250000, 500000, 1000000];
+interface PresetOption {
+  amount: number;
+  label?: string;
+}
+
+function getPresetOptions(slug: string): PresetOption[] {
+  switch (slug) {
+    case "qurban-berkah":
+      return [
+        { amount: 15000000, label: "Qurban Sapi Utuh" },
+        { amount: 3000000, label: "Qurban Kambing" },
+        { amount: 2300000, label: "Qurban 1/7 Sapi" },
+        { amount: 380000, label: "Tabungan Qurban" },
+      ];
+    case "infaq-jumat-berkah-makanan-bergizi":
+      return [
+        { amount: 25000, label: "1 Porsi Bergizi" },
+        { amount: 50000, label: "2 Porsi Bergizi" },
+        { amount: 100000, label: "4 Porsi Bergizi" },
+        { amount: 250000, label: "10 Porsi Bergizi" },
+        { amount: 500000, label: "20 Porsi Bergizi" },
+        { amount: 1000000, label: "40 Porsi Bergizi" },
+      ];
+    case "ramadhan-berbagi-buka-puasa":
+      return [
+        { amount: 35000, label: "1 Paket Ifthar" },
+        { amount: 70000, label: "2 Paket Ifthar" },
+        { amount: 175000, label: "5 Paket Ifthar" },
+        { amount: 350000, label: "10 Paket Ifthar" },
+        { amount: 700000, label: "20 Paket Ifthar" },
+        { amount: 1750000, label: "50 Paket Ifthar" },
+      ];
+    case "ramadhan-bingkisan-keluarga-dhuafa":
+      return [
+        { amount: 350000, label: "1 Paket Bingkisan" },
+        { amount: 700000, label: "2 Paket Bingkisan" },
+        { amount: 1050000, label: "3 Paket Bingkisan" },
+        { amount: 1750000, label: "5 Paket Bingkisan" },
+      ];
+    case "ramadhan-kado-lebaran-anak-yatim":
+      return [
+        { amount: 175000, label: "1 Kado Anak Yatim" },
+        { amount: 350000, label: "2 Kado Anak Yatim" },
+        { amount: 875000, label: "5 Kado Anak Yatim" },
+        { amount: 1750000, label: "10 Kado Anak Yatim" },
+      ];
+    default:
+      return [
+        { amount: 25000 },
+        { amount: 50000 },
+        { amount: 100000 },
+        { amount: 250000 },
+        { amount: 500000 },
+        { amount: 1000000 },
+      ];
+  }
+}
 
 export function DonationCheckoutForm({
   programId,
   programTitle,
   programSlug,
+  demoMode = false,
 }: DonationCheckoutFormProps) {
   const router = useRouter();
-  const [amount, setAmount] = useState<number>(100000);
+  const presetOptions = getPresetOptions(programSlug);
+  const [amount, setAmount] = useState<number>(presetOptions[0]?.amount || 100000);
   const [customAmount, setCustomAmount] = useState<string>("");
   const [donorName, setDonorName] = useState<string>("");
   const [donorEmail, setDonorEmail] = useState<string>("");
@@ -99,20 +158,25 @@ export function DonationCheckoutForm({
           1. Pilih Nominal Donasi
         </label>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4">
-          {PRESET_AMOUNTS.map((val) => {
-            const isSelected = !customAmount && amount === val;
+          {presetOptions.map((opt) => {
+            const isSelected = !customAmount && amount === opt.amount;
             return (
               <button
-                key={val}
+                key={`${opt.amount}-${opt.label || "val"}`}
                 type="button"
-                onClick={() => handleSelectPreset(val)}
-                className={`py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+                onClick={() => handleSelectPreset(opt.amount)}
+                className={`py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all text-center ${
                   isSelected
                     ? "bg-brand-sky-soft border-brand-sky-dark text-brand-sky-deep shadow-sm"
                     : "bg-white border-border text-text-primary hover:border-slate-300 hover:bg-slate-50"
                 }`}
               >
-                {formatRupiah(val)}
+                {opt.label && (
+                  <span className="block text-[11px] font-medium text-brand-sky-dark mb-0.5">
+                    {opt.label}
+                  </span>
+                )}
+                <span>{formatRupiah(opt.amount)}</span>
               </button>
             );
           })}
@@ -305,7 +369,11 @@ export function DonationCheckoutForm({
 
       <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-text-muted text-center">
         <ShieldCheck className="w-4 h-4 text-emerald-600" />
-        <span>Aman & Terenkripsi · Mode Sandbox Simulasi Aktif</span>
+        <span>
+          {demoMode
+            ? "Aman & Terenkripsi · Mode Sandbox Simulasi Aktif"
+            : "Aman & Terenkripsi · Dikelola Resmi Yayasan Ar-Rahmah Sulawesi"}
+        </span>
       </div>
     </form>
   );

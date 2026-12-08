@@ -38,67 +38,88 @@ function getProgramCta(slug: string): {
   secondaryHref: string;
 } {
   switch (slug) {
-    case "jumat-berkah":
+    case "infaq-jumat-berkah-makanan-bergizi":
       return {
-        primaryLabel: "Dukung Jumat Berkah",
+        primaryLabel: "Dukung Jumat Berkah (Rp25rb/Porsi)",
         primaryHref: `/donasi/${slug}`,
-        secondaryLabel: "Bergabung Menjadi Relawan",
+        secondaryLabel: "Gabung Relawan Penyaluran",
         secondaryHref: "/kontak",
       };
-    case "pengajian-bulanan":
+    case "infaq-beasiswa-yatim-duafa":
       return {
-        primaryLabel: "Dukung Majelis Kebaikan",
+        primaryLabel: "Dukung Beasiswa Yatim & Duafa",
         primaryHref: `/donasi/${slug}`,
-        secondaryLabel: "Info Jadwal & Daftar Peserta",
+        secondaryLabel: "Info & Usulan Penerima Beasiswa",
         secondaryHref: "/kontak",
       };
-    case "beasiswa-bulanan":
+    case "bantuan-kelompok-usaha-kecil":
       return {
-        primaryLabel: "Dukung Beasiswa",
+        primaryLabel: "Dukung Usaha Kecil Duafa",
         primaryHref: `/donasi/${slug}`,
-        secondaryLabel: "Ajukan Calon Penerima",
+        secondaryLabel: "Konsultasi & Usulan Kelompok",
         secondaryHref: "/kontak",
       };
-    case "zakat-fitrah":
+    case "infaq-kemanusiaan-dunia-islam":
       return {
-        primaryLabel: "Informasi & Layanan Zakat Fitrah",
-        primaryHref: "/kontak",
-        secondaryLabel: "Hubungi Petugas Zakat",
+        primaryLabel: "Salurkan Infaq Dunia Islam",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Info Penyaluran Mitra",
         secondaryHref: "/kontak",
       };
-    case "ramadan-berbagi":
+    case "program-kampus-relawan":
       return {
-        primaryLabel: "Dukung Ramadan Berbagi",
+        primaryLabel: "Dukung Kampus Relawan",
         primaryHref: `/donasi/${slug}`,
-        secondaryLabel: "Pilih Program Lainnya",
-        secondaryHref: "/program",
-      };
-    case "qurban":
-      return {
-        primaryLabel: "Dukung Program Qurban",
-        primaryHref: `/donasi/${slug}`,
-        secondaryLabel: "Konsultasi Program Qurban",
+        secondaryLabel: "Daftar Korps Relawan SPARK",
         secondaryHref: "/kontak",
       };
-    case "beasiswa-insidental":
+    case "ramadhan-berbagi-buka-puasa":
       return {
-        primaryLabel: "Dukung Beasiswa Peduli Pendidikan",
+        primaryLabel: "Dukung Buka Puasa (Rp35rb/Paket)",
         primaryHref: `/donasi/${slug}`,
-        secondaryLabel: "Ajukan Bantuan Pendidikan",
+        secondaryLabel: "Program Ramadhan Lainnya",
+        secondaryHref: "/program?kategori=ramadhan-rahmah",
+      };
+    case "ramadhan-bingkisan-keluarga-dhuafa":
+      return {
+        primaryLabel: "Kirim Bingkisan (Rp350rb/Paket)",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Program Ramadhan Lainnya",
+        secondaryHref: "/program?kategori=ramadhan-rahmah",
+      };
+    case "ramadhan-kado-lebaran-anak-yatim":
+      return {
+        primaryLabel: "Kirim Kado Yatim (Rp175rb/Paket)",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Program Ramadhan Lainnya",
+        secondaryHref: "/program?kategori=ramadhan-rahmah",
+      };
+    case "ramadhan-program-itikaf":
+      return {
+        primaryLabel: "Dukung Layanan I'tikaf",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Info Lokasi Masjid Binaan",
         secondaryHref: "/kontak",
       };
-    case "bea-guru":
+    case "qurban-berkah":
       return {
-        primaryLabel: "Dukung Program Bea Guru",
+        primaryLabel: "Tunaikan Paket Qurban Berkah",
         primaryHref: `/donasi/${slug}`,
-        secondaryLabel: "Ajukan Bantuan Guru",
+        secondaryLabel: "Konsultasi Qurban & Tabungan",
         secondaryHref: "/kontak",
       };
-    case "bantuan-bencana":
+    case "tanggap-bencana-penanggulangan-bencana":
       return {
-        primaryLabel: "Dukung Bantuan Bencana",
+        primaryLabel: "Salurkan Bantuan Bencana",
         primaryHref: `/donasi/${slug}`,
-        secondaryLabel: "Bergabung Menjadi Relawan",
+        secondaryLabel: "Lapor Kejadian / Gabung Relawan",
+        secondaryHref: "/kontak",
+      };
+    case "bantuan-biaya-pengobatan-dhuafa":
+      return {
+        primaryLabel: "Dukung Biaya Pengobatan Duafa",
+        primaryHref: `/donasi/${slug}`,
+        secondaryLabel: "Ajukan Asesmen Pasien SPARK",
         secondaryHref: "/kontak",
       };
     default:

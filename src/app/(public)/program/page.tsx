@@ -15,23 +15,23 @@ export const metadata: Metadata = {
 
 const PROGRAM_PILLARS = [
   {
-    title: "Kepedulian Sosial",
-    desc: "Berbagi makanan, bantuan kebutuhan dasar, dan dukungan bagi masyarakat yang membutuhkan.",
+    title: "Rutin & Pemberdayaan",
+    desc: "Jumat Berkah, Beasiswa Yatim & Duafa, Bantuan Kelompok Usaha Kecil, Dunia Islam, dan Kampus Relawan.",
     icon: HeartHandshake,
   },
   {
-    title: "Pendidikan",
-    desc: "Beasiswa dan dukungan bagi keberlanjutan pendidikan serta peningkatan kapasitas guru.",
-    icon: BookOpen,
-  },
-  {
-    title: "Keagamaan",
-    desc: "Pengajian, zakat fitrah, Ramadan, dan qurban sesuai ketentuan syariah.",
+    title: "Ramadhan Rahmah",
+    desc: "Berbagi Buka Puasa, Bingkisan Keluarga Dhuafa, Kado Lebaran Anak Yatim, dan Layanan I'tikaf.",
     icon: MoonStar,
   },
   {
-    title: "Kemanusiaan",
-    desc: "Bantuan darurat dan respons terhadap bencana atau musibah secara terkoordinasi.",
+    title: "Qurban Berkah",
+    desc: "Qurban syar'i standar ASUH (Sapi Utuh, Kambing, Patungan 1/7 Sapi, dan Tabungan Qurban).",
+    icon: BookOpen,
+  },
+  {
+    title: "Insidental & Respons Cepat",
+    desc: "Tanggap Bencana maksimal 24 jam pasca-kejadian dan Bantuan Biaya Pengobatan Dhuafa.",
     icon: LifeBuoy,
   },
 ];

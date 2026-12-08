@@ -21,10 +21,16 @@ interface DonationPageProps {
 export default async function DonationCheckoutPage({ params }: DonationPageProps) {
   const { slug } = await params;
 
-  const program = await db.program.findUnique({
-    where: { slug },
-    include: { category: true },
-  });
+  const [program, setting] = await Promise.all([
+    db.program.findUnique({
+      where: { slug },
+      include: { category: true },
+    }),
+    db.organizationSetting.findUnique({
+      where: { id: "default" },
+      select: { demoMode: true },
+    }),
+  ]);
 
   if (!program || program.status !== "PUBLISHED") {
     notFound();
@@ -62,6 +68,7 @@ export default async function DonationCheckoutPage({ params }: DonationPageProps
           programId={program.id}
           programTitle={program.title}
           programSlug={program.slug}
+          demoMode={setting?.demoMode ?? false}
         />
       </div>
     </div>

@@ -21,7 +21,6 @@ export interface ProgramCardData {
 
 export function ProgramCard({ program }: { program: ProgramCardData }) {
   const isTargetSet = program.targetAmount > 0;
-  const isZakat = program.slug === "zakat-fitrah";
 
   return (
     <div className="group bg-white rounded-2xl border border-border/80 shadow-card hover:shadow-float transition-shadow duration-200 flex flex-col overflow-hidden">
@@ -122,11 +121,11 @@ export function ProgramCard({ program }: { program: ProgramCardData }) {
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
-            href={isZakat ? "/kontak" : `/donasi/${program.slug}`}
+            href={`/donasi/${program.slug}`}
             className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-white bg-brand-sky-dark hover:bg-brand-sky-deep py-2.5 px-3 rounded-xl shadow-sm transition-colors"
           >
             <HeartHandshake className="w-3.5 h-3.5 text-brand-gold" />
-            <span>{isZakat ? "Info Layanan" : "Dukung"}</span>
+            <span>Dukung</span>
           </Link>
         </div>
       </div>
