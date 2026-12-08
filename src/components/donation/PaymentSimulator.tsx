@@ -51,13 +51,14 @@ interface PaymentSimulatorProps {
 export function PaymentSimulator({ donation: initialDonation, paymentConfig }: PaymentSimulatorProps) {
   const [donation, setDonation] = useState(initialDonation);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [copySuccess, setCopySuccess] = useState(false);
+  const [copiedBank, setCopiedBank] = useState<string | null>(null);
 
   const isDemoMode = paymentConfig?.demoMode ?? false;
   const qrisImageUrl = paymentConfig?.qrisImageUrl || "/brand/qris-ar-rahmah-care.jpg";
-  const bankName = paymentConfig?.verifiedBankName || "Bank Syariah Indonesia (BSI)";
-  const accountNo = paymentConfig?.verifiedAccountNo || "7192-8831-22";
-  const accountName = paymentConfig?.verifiedAccountName || "Ar-Rahmah Care - Yayasan Ar-Rahmah Sulawesi";
+  const bsiAccountNo = paymentConfig?.verifiedAccountNo || "7212022211";
+  const bsiAccountName = paymentConfig?.verifiedAccountName || "Ar-rahmah Care";
+  const maybankAccountNo = "2738000148";
+  const maybankAccountName = "Ar-rahmah Care";
 
   const handleSimulateStatus = async (targetStatus: "settlement" | "expire") => {
     setIsProcessing(true);
@@ -90,10 +91,10 @@ export function PaymentSimulator({ donation: initialDonation, paymentConfig }: P
     }
   };
 
-  const copyToClipboard = (text: string) => {
+  const copyToClipboard = (text: string, bankKey: string) => {
     navigator.clipboard.writeText(text);
-    setCopySuccess(true);
-    setTimeout(() => setCopySuccess(false), 2000);
+    setCopiedBank(bankKey);
+    setTimeout(() => setCopiedBank(null), 2000);
   };
 
   const isPaid = donation.status === "PAID";
@@ -225,36 +226,91 @@ export function PaymentSimulator({ donation: initialDonation, paymentConfig }: P
             </div>
           ) : (
             /* Bank Transfer Display */
-            <div className="bg-slate-50 p-6 rounded-2xl border border-border space-y-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-text-primary">
+            <div className="bg-slate-50 p-5 sm:p-6 rounded-2xl border border-border space-y-3.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-text-primary">
                 <Building2 className="w-4 h-4 text-brand-sky-dark" />
-                <span>Transfer Manual ke Rekening Resmi</span>
+                <span>Transfer ke Rekening Resmi Ar-rahmah Care</span>
               </div>
-              <div className="bg-white p-4 rounded-xl border border-border flex items-center justify-between">
-                <div>
-                  <span className="text-xs text-text-muted block">{bankName}</span>
-                  <span className="text-base font-mono font-bold text-text-primary block">
-                    {accountNo}
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    a.n. {accountName}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(accountNo.replace(/[^0-9]/g, ""))}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-brand-sky-dark hover:bg-slate-50 flex items-center gap-1"
+
+              {(donation.paymentMethod === "bank_maybank"
+                ? [
+                    {
+                      key: "maybank",
+                      name: "Maybank Syariah",
+                      no: maybankAccountNo,
+                      holder: maybankAccountName,
+                      badge: "Pilihan Anda",
+                    },
+                    {
+                      key: "bsi",
+                      name: "Bank Syariah Indonesia (BSI)",
+                      no: bsiAccountNo,
+                      holder: bsiAccountName,
+                      badge: "Alternatif",
+                    },
+                  ]
+                : [
+                    {
+                      key: "bsi",
+                      name: paymentConfig?.verifiedBankName || "Bank Syariah Indonesia (BSI)",
+                      no: bsiAccountNo,
+                      holder: bsiAccountName,
+                      badge: "Pilihan Anda",
+                    },
+                    {
+                      key: "maybank",
+                      name: "Maybank Syariah",
+                      no: maybankAccountNo,
+                      holder: maybankAccountName,
+                      badge: "Alternatif",
+                    },
+                  ]
+              ).map((acc) => (
+                <div
+                  key={acc.key}
+                  className={`bg-white p-4 rounded-xl border flex items-center justify-between gap-3 ${
+                    acc.badge === "Pilihan Anda"
+                      ? "border-brand-sky-dark shadow-xs"
+                      : "border-border"
+                  }`}
                 >
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>{copySuccess ? "Tersalin!" : "Salin"}</span>
-                </button>
-              </div>
+                  <div>
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="text-xs font-semibold text-text-muted">{acc.name}</span>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          acc.badge === "Pilihan Anda"
+                            ? "bg-brand-sky-soft text-brand-sky-dark"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {acc.badge}
+                      </span>
+                    </div>
+                    <span className="text-base sm:text-lg font-mono font-extrabold text-text-primary block">
+                      {acc.no}
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      a.n. {acc.holder}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(acc.no.replace(/[^0-9]/g, ""), acc.key)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-brand-sky-dark hover:bg-slate-50 flex items-center gap-1 flex-shrink-0"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>{copiedBank === acc.key ? "Tersalin!" : "Salin"}</span>
+                  </button>
+                </div>
+              ))}
+
               <p className="text-xs text-text-muted leading-relaxed">
-                Setelah transfer, Anda dapat mengunggah bukti pembayaran melalui halaman{" "}
+                Setelah transfer, silakan unggah atau kirim konfirmasi melalui halaman{" "}
                 <Link href="/konfirmasi-donasi" className="text-brand-sky-dark underline font-medium">
                   Konfirmasi Donasi
                 </Link>{" "}
-                atau menghubungi WhatsApp admin.
+                atau hubungi WhatsApp admin.
               </p>
             </div>
           )}

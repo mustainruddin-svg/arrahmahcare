@@ -31,8 +31,8 @@ async function main() {
       legalDisclosure:
         "Unit filantropi & sosial resmi di bawah naungan Yayasan Ar-Rahmah Sulawesi (Makassar). Informasi dan dokumentasi disajikan secara transparan dan bertanggung jawab. (Mode Sandbox Aktif)",
       verifiedBankName: "Bank Syariah Indonesia (BSI)",
-      verifiedAccountName: "Ar-Rahmah Care - Yayasan Ar-Rahmah Sulawesi",
-      verifiedAccountNo: "7192-8831-22 (Demo Sandbox)",
+      verifiedAccountName: "Ar-rahmah Care",
+      verifiedAccountNo: "7212022211",
       isQrisActive: true,
       isBankTransferActive: true,
       donationMinAmount: 10000,

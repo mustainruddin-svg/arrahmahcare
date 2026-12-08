@@ -130,7 +130,7 @@ export default async function AdminSettingsPage() {
                 <input
                   type="text"
                   name="verifiedAccountNo"
-                  defaultValue={setting?.verifiedAccountNo || "7192-8831-22"}
+                  defaultValue={setting?.verifiedAccountNo || "7212022211"}
                   className="w-full px-4 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky font-mono"
                 />
               </div>
@@ -141,7 +141,7 @@ export default async function AdminSettingsPage() {
                 <input
                   type="text"
                   name="verifiedAccountName"
-                  defaultValue={setting?.verifiedAccountName || "Ar-Rahmah Care - Yayasan Ar-Rahmah Sulawesi"}
+                  defaultValue={setting?.verifiedAccountName || "Ar-rahmah Care"}
                   className="w-full px-4 py-2.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky"
                 />
               </div>

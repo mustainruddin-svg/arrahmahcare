@@ -44,8 +44,8 @@ export default async function DonationStatusPage({ params }: DonationStatusPageP
     demoMode: setting?.demoMode ?? false,
     qrisImageUrl: setting?.qrisImageUrl || "/brand/qris-ar-rahmah-care.jpg",
     verifiedBankName: setting?.verifiedBankName || "Bank Syariah Indonesia (BSI)",
-    verifiedAccountNo: setting?.verifiedAccountNo || "7192-8831-22",
-    verifiedAccountName: setting?.verifiedAccountName || "Ar-Rahmah Care - Yayasan Ar-Rahmah Sulawesi",
+    verifiedAccountNo: setting?.verifiedAccountNo || "7212022211",
+    verifiedAccountName: setting?.verifiedAccountName || "Ar-rahmah Care",
     whatsapp: setting?.whatsapp || "",
   };
 

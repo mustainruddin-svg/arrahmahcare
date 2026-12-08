@@ -240,7 +240,7 @@ export default async function HomePage() {
               </span>
               <h3 className="font-bold text-sm text-text-primary">Pilih Paket &amp; Bayar</h3>
               <p className="text-xs text-text-muted leading-relaxed">
-                Tentukan nominal paket atau infak fleksibel melalui QRIS resmi atau transfer BSI.
+                Tentukan nominal paket atau infak fleksibel melalui QRIS resmi, BSI, atau Maybank Syariah.
               </p>
             </div>
 

@@ -193,52 +193,74 @@ export function DonationCheckoutForm({
         </div>
       </div>
 
-      {/* 2. Metode Pembayaran (Screen 3 Horizontal Cards) */}
+      {/* 2. Metode Pembayaran (Screen 3 3-Card Row) */}
       <div className="space-y-3 pt-2 border-t border-border/70">
         <label className="block text-sm font-extrabold text-text-primary">
           Metode Pembayaran
         </label>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-2.5">
           <button
             type="button"
             onClick={() => setPaymentMethod("mock_qris")}
-            className={`p-4 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-2 transition-all ${
+            className={`p-3 sm:p-3.5 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-2 transition-all ${
               paymentMethod === "mock_qris"
                 ? "bg-brand-sky-soft/50 border-brand-sky-dark shadow-soft"
                 : "bg-white border-border hover:border-brand-sky/60"
             }`}
           >
-            <div className="w-10 h-10 rounded-xl bg-brand-sky-soft flex items-center justify-center text-brand-sky-dark">
+            <div className="w-9 h-9 rounded-xl bg-brand-sky-soft flex items-center justify-center text-brand-sky-dark">
               <QrCode className="w-5 h-5" />
             </div>
             <div>
-              <span className="font-bold text-xs sm:text-sm block text-text-primary">
+              <span className="font-bold text-xs block text-text-primary">
                 QRIS Resmi
               </span>
-              <span className="text-[11px] text-text-muted block">
-                Semua e-Wallet &amp; m-Banking
+              <span className="text-[10px] text-text-muted block">
+                Semua e-Wallet
               </span>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => setPaymentMethod("manual_bank_transfer")}
-            className={`p-4 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-2 transition-all ${
-              paymentMethod === "manual_bank_transfer"
+            onClick={() => setPaymentMethod("bank_bsi")}
+            className={`p-3 sm:p-3.5 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-2 transition-all ${
+              paymentMethod === "bank_bsi"
                 ? "bg-brand-sky-soft/50 border-brand-sky-dark shadow-soft"
                 : "bg-white border-border hover:border-brand-sky/60"
             }`}
           >
-            <div className="w-10 h-10 rounded-xl bg-brand-gold-soft flex items-center justify-center text-brand-gold-dark">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <span className="font-bold text-xs sm:text-sm block text-text-primary">
-                Transfer BSI
+              <span className="font-bold text-xs block text-text-primary">
+                BSI
               </span>
-              <span className="text-[11px] text-text-muted block">
-                Bank Syariah Indonesia
+              <span className="text-[10px] text-text-muted block font-mono">
+                7212022211
+              </span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPaymentMethod("bank_maybank")}
+            className={`p-3 sm:p-3.5 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-2 transition-all ${
+              paymentMethod === "bank_maybank"
+                ? "bg-brand-sky-soft/50 border-brand-sky-dark shadow-soft"
+                : "bg-white border-border hover:border-brand-sky/60"
+            }`}
+          >
+            <div className="w-9 h-9 rounded-xl bg-brand-gold-soft flex items-center justify-center text-brand-gold-dark">
+              <Building2 className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="font-bold text-xs block text-text-primary">
+                Maybank Syariah
+              </span>
+              <span className="text-[10px] text-text-muted block font-mono">
+                2738000148
               </span>
             </div>
           </button>

@@ -227,8 +227,8 @@ model OrganizationSetting {
   socialFacebook         String?  @default("https://facebook.com")
   legalDisclosure        String?  @default("Unit filantropi dan sosial di bawah naungan Yayasan Ar-Rahmah Sulawesi. Program dan legalitas perizinan terus diperbarui untuk kepatuhan regulasi.")
   verifiedBankName       String?  @default("Bank Syariah Indonesia (BSI)")
-  verifiedAccountName    String?  @default("Ar-Rahmah Care - Yayasan Ar-Rahmah Sulawesi")
-  verifiedAccountNo      String?  @default("7192-8831-22 (Demo Sandbox)")
+  verifiedAccountName    String?  @default("Ar-rahmah Care")
+  verifiedAccountNo      String?  @default("7212022211")
   qrisImageUrl           String?
   isQrisActive           Boolean  @default(true)
   isBankTransferActive   Boolean  @default(false)

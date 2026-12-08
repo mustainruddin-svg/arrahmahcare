@@ -92,6 +92,35 @@ export default function ContactPage() {
                 </div>
               </div>
             </div>
+
+            <div className="bg-white p-6 rounded-3xl border border-border shadow-xs space-y-4">
+              <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
+                <Building2 className="w-4 h-4 text-brand-sky-dark" />
+                <h2 className="text-base font-bold text-text-primary">
+                  Rekening Resmi Donasi
+                </h2>
+              </div>
+              <div className="space-y-3 text-xs">
+                <div className="p-3.5 rounded-2xl bg-surface border border-border">
+                  <span className="text-text-muted block">Bank Syariah Indonesia (BSI)</span>
+                  <span className="font-mono font-extrabold text-sm text-text-primary block">
+                    7212022211
+                  </span>
+                  <span className="text-[11px] text-brand-sky-dark font-semibold">
+                    a.n. Ar-rahmah Care
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-surface border border-border">
+                  <span className="text-text-muted block">Maybank Syariah</span>
+                  <span className="font-mono font-extrabold text-sm text-text-primary block">
+                    2738000148
+                  </span>
+                  <span className="text-[11px] text-brand-sky-dark font-semibold">
+                    a.n. Ar-rahmah Care
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Right Column: Contact Message Form */}
