@@ -60,9 +60,14 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <span className="font-bold text-text-primary block">Telepon & WhatsApp</span>
-                    <span className="text-text-muted leading-relaxed">
-                      (0411) 587-XXX · 0812-4200-XXXX
-                    </span>
+                    <a
+                      href="https://wa.me/6281144413336"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-brand-sky-dark hover:underline font-medium leading-relaxed"
+                    >
+                      081144413336 (WhatsApp Admin)
+                    </a>
                   </div>
                 </div>
 

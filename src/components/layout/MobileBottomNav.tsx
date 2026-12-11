@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LayoutGrid, HeartHandshake, FileText, MessageCircle } from "lucide-react";
+import { Home, LayoutGrid, HeartHandshake, Sparkles, MessageCircle } from "lucide-react";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
@@ -14,7 +14,7 @@ export function MobileBottomNav() {
 
   const isHome = pathname === "/";
   const isProgram = pathname.startsWith("/program");
-  const isLaporan = pathname.startsWith("/laporan");
+  const isDampak = pathname.startsWith("/dampak");
   const isKontak = pathname.startsWith("/kontak");
 
   return (
@@ -58,14 +58,14 @@ export function MobileBottomNav() {
         </div>
 
         <Link
-          href="/laporan"
-          aria-current={isLaporan ? "page" : undefined}
+          href="/dampak"
+          aria-current={isDampak ? "page" : undefined}
           className={`flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold transition-colors ${
-            isLaporan ? "text-brand-sky-dark" : "text-text-muted"
+            isDampak ? "text-brand-sky-dark" : "text-text-muted"
           }`}
         >
-          <FileText className="w-5 h-5" />
-          <span>Laporan</span>
+          <Sparkles className="w-5 h-5" />
+          <span>Dampak</span>
         </Link>
 
         <Link

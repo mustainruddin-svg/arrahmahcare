@@ -12,8 +12,9 @@ import {
   Award,
   LifeBuoy,
   Calendar,
-  FileText,
   Sparkles,
+  Quote,
+  ExternalLink,
 } from "lucide-react";
 
 export const revalidate = 60;
@@ -26,7 +27,7 @@ const CLUSTER_ICONS = [
 ];
 
 export default async function HomePage() {
-  const [globalStats, featuredProgramsRaw, latestArticles, latestImpactStories, categories] =
+  const [globalStats, featuredProgramsRaw, latestArticles, latestImpactStories, categories, orgSetting] =
     await Promise.all([
       getGlobalImpactStats(),
       db.program.findMany({
@@ -49,6 +50,14 @@ export default async function HomePage() {
         where: { active: true },
         orderBy: { sortOrder: "asc" },
         take: 4,
+      }),
+      db.organizationSetting.findUnique({
+        where: { id: "default" },
+        select: {
+          socialInstagram: true,
+          socialYoutube: true,
+          socialFacebook: true,
+        },
       }),
     ]);
 
@@ -106,40 +115,19 @@ export default async function HomePage() {
                   <span>Pilih Program Donasi</span>
                 </Link>
                 <Link
-                  href="/laporan"
+                  href="/dampak"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-sm font-semibold text-text-primary bg-surface hover:bg-brand-sky-soft/60 border border-border px-6 py-3.5 rounded-2xl transition-colors"
                 >
-                  <FileText className="w-4 h-4 text-brand-sky-dark" />
-                  <span>Laporan Transparansi</span>
+                  <Sparkles className="w-4 h-4 text-brand-sky-dark" />
+                  <span>Lihat Dampak Nyata</span>
                 </Link>
               </div>
             </div>
 
-            {/* Right Visual Card: 3s Photo Slider + Compact Live Ledger Metrics */}
-            <div className="lg:col-span-6 space-y-3">
-              <div className="relative h-52 sm:h-64 w-full rounded-[24px] overflow-hidden border border-border bg-surface-subtle shadow-card">
+            {/* Right Visual Card: 3s Photo Slider */}
+            <div className="lg:col-span-6">
+              <div className="relative h-64 sm:h-72 lg:h-80 w-full rounded-[24px] overflow-hidden border border-border bg-surface-subtle shadow-card">
                 <HeroBackgroundSlider />
-              </div>
-
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="bg-surface rounded-2xl border border-border p-3 text-center sm:text-left">
-                  <span className="text-[11px] font-medium text-text-muted block">Terkumpul</span>
-                  <span className="text-xs sm:text-sm font-extrabold text-brand-sky-dark block truncate">
-                    {formatRupiah(globalStats.totalCollected)}
-                  </span>
-                </div>
-                <div className="bg-surface rounded-2xl border border-border p-3 text-center sm:text-left">
-                  <span className="text-[11px] font-medium text-text-muted block">Tersalurkan</span>
-                  <span className="text-xs sm:text-sm font-extrabold text-text-primary block truncate">
-                    {formatRupiah(globalStats.totalDisbursed)}
-                  </span>
-                </div>
-                <div className="bg-surface rounded-2xl border border-border p-3 text-center sm:text-left">
-                  <span className="text-[11px] font-medium text-text-muted block">Penerima</span>
-                  <span className="text-xs sm:text-sm font-extrabold text-emerald-700 block truncate">
-                    {formatNumber(globalStats.totalBeneficiaries)} Jiwa
-                  </span>
-                </div>
               </div>
             </div>
           </div>
@@ -339,6 +327,106 @@ export default async function HomePage() {
           )}
         </section>
       )}
+
+      {/* ── 6. KATA MEREKA (TESTIMONIALS) ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-8">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-text-primary">
+            Kata Mereka
+          </h2>
+          <p className="text-xs sm:text-sm text-text-muted mt-1">
+            Cerita tulus dari para donatur, relawan, dan penerima manfaat program Ar-Rahmah Care
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {[
+            {
+              quote:
+                "Alhamdulillah, penyaluran beasiswa dan paket pangan dari Ar-Rahmah Care selalu disertai dokumentasi nyata. Kami sebagai donatur merasa tenang dan percaya.",
+              name: "Hamba Allah",
+              role: "Donatur Rutin Makassar",
+            },
+            {
+              quote:
+                "Bantuan beasiswa yatim sangat membantu biaya sekolah adik-adik santri. Semoga para donatur diberi keberkahan rezeki dan kesehatan.",
+              name: "Ustadz Pembina",
+              role: "Pendamping Santri Yatim & Dhuafa",
+            },
+            {
+              quote:
+                "Program Jumat Berkah dan respon cepat kebencanaan bergerak sangat sigap di lapangan. InsyaAllah terus istiqamah menebar manfaat.",
+              name: "Relawan Muda",
+              role: "Komunitas Kampus Relawan",
+            },
+          ].map((item, idx) => (
+            <div
+              key={idx}
+              className="bg-white rounded-[24px] border border-border shadow-card p-6 flex flex-col justify-between space-y-4"
+            >
+              <div className="space-y-3">
+                <Quote className="w-6 h-6 text-brand-sky/60" />
+                <p className="text-xs sm:text-sm text-text-primary leading-relaxed">
+                  &ldquo;{item.quote}&rdquo;
+                </p>
+              </div>
+              <div className="pt-3 border-t border-border/70">
+                <span className="font-bold text-xs text-text-primary block">{item.name}</span>
+                <span className="text-[11px] text-text-muted">{item.role}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── 7. SAKSIKAN PERJALANAN KAMI (OFFICIAL SOCIAL MEDIA) ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-gradient-to-br from-brand-sky-dark to-brand-sky-deep rounded-[32px] p-6 sm:p-10 text-white shadow-soft">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">
+                Akun Resmi Ar-Rahmah Care
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold">
+                Saksikan Perjalanan Kami
+              </h2>
+              <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+                Ikuti dokumentasi harian penyaluran amanah, kabar santri, dan aksi kemanusiaan di kanal media sosial resmi kami.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={orgSetting?.socialInstagram || "https://instagram.com"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-brand-sky-dark font-bold text-xs sm:text-sm hover:bg-brand-sky-soft transition-colors shadow-xs"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span>Instagram</span>
+              </a>
+              <a
+                href={orgSetting?.socialYoutube || "https://youtube.com"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/25 transition-colors"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span>YouTube</span>
+              </a>
+              <a
+                href={orgSetting?.socialFacebook || "https://facebook.com"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/25 transition-colors"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span>Facebook</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

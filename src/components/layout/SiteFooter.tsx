@@ -123,7 +123,14 @@ export function SiteFooter() {
             </div>
             <div className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-brand-sky flex-shrink-0" />
-              <span className="text-slate-400">(0411) 587-XXX · 0812-4200-XXXX</span>
+              <a
+                href="https://wa.me/6281144413336"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-400 hover:text-white transition-colors"
+              >
+                081144413336 (WhatsApp)
+              </a>
             </div>
             <div className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-brand-sky flex-shrink-0" />

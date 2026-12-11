@@ -24,18 +24,24 @@ export interface ProgramStats {
  */
 export async function getGlobalImpactStats(): Promise<GlobalImpactStats> {
   const [collectedAgg, disbursedAgg, activeProgramsCount, donorsCount] = await Promise.all([
-    // Only PAID donations count!
+    // Only PAID donations from non-archived programs count!
     db.donation.aggregate({
       _sum: { amount: true },
-      where: { status: "PAID" },
+      where: {
+        status: "PAID",
+        program: { status: { not: "ARCHIVED" } },
+      },
     }),
-    // Only POSTED disbursements count!
+    // Only POSTED disbursements from non-archived programs count!
     db.disbursement.aggregate({
       _sum: {
         amount: true,
         beneficiaryCount: true,
       },
-      where: { status: "POSTED" },
+      where: {
+        status: "POSTED",
+        program: { status: { not: "ARCHIVED" } },
+      },
     }),
     db.program.count({
       where: { status: "PUBLISHED" },

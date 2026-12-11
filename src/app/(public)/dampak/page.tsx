@@ -43,6 +43,16 @@ export default async function ImpactPage() {
               className="bg-white rounded-3xl border border-border shadow-soft p-6 sm:p-8 flex flex-col justify-between space-y-6"
             >
               <div className="space-y-4">
+                {story.coverImage && (
+                  <div className="rounded-2xl overflow-hidden border border-slate-100 h-52 -mx-2 -mt-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={story.coverImage}
+                      alt={story.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
                 <div className="flex items-center justify-between text-xs">
                   <span className="bg-brand-sky-soft text-brand-sky-dark font-semibold px-3 py-1 rounded-full">
                     {story.beneficiaryLabel}

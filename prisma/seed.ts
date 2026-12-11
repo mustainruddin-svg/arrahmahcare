@@ -24,7 +24,7 @@ async function main() {
       address: "Kompleks Yayasan Ar-Rahmah Sulawesi, Jl. Perintis Kemerdekaan, Makassar, Sulawesi Selatan",
       email: "care@arrahmahsulawesi.org",
       phone: "(0411) 587-XXX",
-      whatsapp: "0812-4200-XXXX",
+      whatsapp: "081144413336",
       socialInstagram: "https://instagram.com/arrahmahcare",
       socialYoutube: "https://youtube.com/@arrahmahcare",
       socialFacebook: "https://facebook.com/arrahmahcare",

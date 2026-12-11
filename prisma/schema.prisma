@@ -221,7 +221,7 @@ model OrganizationSetting {
   address                String?  @default("Kompleks Yayasan Ar-Rahmah Sulawesi, Makassar, Sulawesi Selatan")
   email                  String?  @default("care@arrahmahsulawesi.org")
   phone                  String?  @default("0411-XXXXXXX")
-  whatsapp               String?  @default("0812XXXXXXXX")
+  whatsapp               String?  @default("081144413336")
   socialInstagram        String?  @default("https://instagram.com")
   socialYoutube          String?  @default("https://youtube.com")
   socialFacebook         String?  @default("https://facebook.com")

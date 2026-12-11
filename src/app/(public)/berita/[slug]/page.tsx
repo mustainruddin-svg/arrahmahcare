@@ -66,6 +66,17 @@ export default async function ArticleDetailPage({ params }: ArticleDetailProps) 
           </p>
         </header>
 
+        {article.coverImage && (
+          <div className="mb-8 rounded-3xl overflow-hidden border border-border shadow-soft max-h-[420px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={article.coverImage}
+              alt={article.title}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
+
         {/* Content Body */}
         <div className="prose prose-slate max-w-none text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line border-t border-slate-100 pt-8 space-y-4">
           {article.body}

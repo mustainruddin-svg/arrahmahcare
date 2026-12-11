@@ -102,12 +102,25 @@ export default async function PublicReportsPage() {
                   <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
                     {rep.summary}
                   </p>
-                  <div className="flex justify-between items-center text-xs pt-2 border-t border-slate-200">
+                  <div className="flex justify-between items-center text-xs pt-2 border-t border-slate-200 gap-2">
                     <span className="text-text-muted">Realisasi: {formatRupiah(rep.totalDisbursed)}</span>
-                    <span className="font-semibold text-emerald-600 flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Terverifikasi</span>
-                    </span>
+                    <div className="flex items-center gap-3">
+                      {rep.documentUrl && (
+                        <a
+                          href={rep.documentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-brand-sky-dark hover:underline"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Lihat Dokumen</span>
+                        </a>
+                      )}
+                      <span className="font-semibold text-emerald-600 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Terverifikasi</span>
+                      </span>
+                    </div>
                   </div>
                 </div>
               ))}

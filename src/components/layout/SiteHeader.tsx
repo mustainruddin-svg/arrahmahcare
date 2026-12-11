@@ -36,12 +36,11 @@ export function SiteHeader() {
 
   const navLinks = [
     { label: "Beranda", href: "/" },
-    { label: "Program", href: "/program" },
-    { label: "Laporan", href: "/laporan" },
+    { label: "Tentang Kami", href: "/tentang" },
+    { label: "Program Kami", href: "/program" },
     { label: "Dampak", href: "/dampak" },
-    { label: "Berita", href: "/berita" },
-    { label: "Tentang", href: "/tentang" },
-    { label: "Kontak", href: "/kontak" },
+    { label: "News", href: "/berita" },
+    { label: "Kontak Silaturrahim", href: "/kontak" },
   ];
 
   return (

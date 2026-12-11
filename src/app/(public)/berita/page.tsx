@@ -35,6 +35,16 @@ export default async function NewsListPage() {
               key={article.id}
               className="bg-white rounded-3xl border border-border shadow-xs hover:shadow-card transition-all flex flex-col p-6 group"
             >
+              {article.coverImage && (
+                <Link href={`/berita/${article.slug}`} className="block mb-4 -mx-2 -mt-2 rounded-2xl overflow-hidden h-44 border border-slate-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={article.coverImage}
+                    alt={article.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </Link>
+              )}
               <div className="flex items-center gap-2 text-xs text-text-muted mb-3">
                 <Calendar className="w-3.5 h-3.5 text-brand-sky-dark" />
                 <span>{formatDateWita(article.publishedAt || article.createdAt)}</span>
